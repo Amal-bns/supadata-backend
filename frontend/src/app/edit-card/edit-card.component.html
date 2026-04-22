@@ -1,0 +1,239 @@
+<header>
+  <nav id="sidebarMenu" class="sidebar collapse d-lg-block">
+    <div class="list-group list-group-flush sidebar__nav">
+      <a routerLink="/fichiercsv" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i>
+        <span>Importer un CSV</span>
+      </a>
+      <a routerLink="/card" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-id-card-clip" aria-hidden="true"></i>
+        <span>Ma carte</span>
+      </a>
+      <a routerLink="/contact" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+        <span>Contacts</span>
+      </a>
+    </div>
+    <div class="sidebar__footer">
+      <button type="button" class="btn btn-outline-danger w-100 sidebar__logout" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        D&eacute;connexion
+      </button>
+    </div>
+  </nav>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top topbar">
+    <div class="container-fluid">
+      <button
+        class="btn topbar__burger d-lg-none"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#sidebarMenu"
+        aria-controls="sidebarMenu"
+        aria-expanded="false"
+        aria-label="Afficher/Masquer le menu"
+      >
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+    <div class="sidebar__brand">
+      <a class="sidebar__brandLink" routerLink="/" aria-label="Accueil">
+        <img class="sidebar__logo" src="assets/img/logo/logos.png" alt="Logo" loading="eager" />
+      </a>
+    </div>
+      <div class="topbar__title">
+        <div class="topbar__titleMain"> bienvenue</div>
+        <div class="topbar__titleSub text-muted">Edition du Profil Entreprise </div>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="dropdown">
+          <button
+            class="btn topbar__profile dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+           <img
+              class="vcard-avatar"
+              [src]="getUploadUrl(userDetailsEntreprise?.profilepicture, placeholders.avatar)"
+              (error)="onImgError($event, placeholders.avatar)"
+              alt="Photo de profil"
+              loading="eager"
+            />
+            <span class="topbar__name">{{ userDetailsEntreprise?.nom || 'Compte' }}</span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end topbar__menu">
+            <li>
+              <a class="dropdown-item" routerLink="/card">
+                <i class="fa-solid fa-id-card-clip me-2" aria-hidden="true"></i>
+                Ma carte
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" [routerLink]="'/editcard'" [queryParams]="{ edit: 1 }">
+                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
+                Modifier la carte
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <button type="button" class="dropdown-item text-danger" (click)="logout()">
+                <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>
+                D&eacute;connexion
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="main-content">
+  <div class="container-fluid pt-4 pb-5">
+    
+    <div class="row mb-4 align-items-center">
+      <div class="col-md-8">
+        <h2 class="fw-bold">Modification du Profil Entreprise</h2>
+      </div>
+      <div class="col-md-4 text-end">
+        <button class="btn btn-outline-secondary" routerLink="/fichiercsv">
+          <i class="fa-solid fa-arrow-left"></i> Retour
+        </button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12">
+        
+        <div class="card shadow-sm border-0 rounded-3 animate-fade">
+          <div class="card-body p-4">
+              
+            <form [formGroup]="entrepriseForm" (ngSubmit)="updateProfile()">
+              
+              <h5 class="text-primary border-bottom pb-2 mb-4">
+                <i class="fa-solid fa-user-shield me-2"></i>Identité & Sécurité
+              </h5>
+              <div class="row mb-3">
+                <div class="col-md-12 mb-3">
+                  <label class="form-label">Nom <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="nom" class="form-control" placeholder="Votre nom" [ngClass]="{'is-invalid': entrepriseForm.get('nom')?.invalid && entrepriseForm.get('nom')?.touched}">
+                </div>
+              </div>
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email <span class="text-danger">*</span></label>
+                  <input type="email" formControlName="email" class="form-control" placeholder="Ex: contact@entreprise.com" [ngClass]="{'is-invalid': entrepriseForm.get('email')?.invalid && entrepriseForm.get('email')?.touched}">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nouveau Mot de Passe <span class="text-danger">*</span></label>
+                  <input type="password" formControlName="pwd" class="form-control" placeholder="Créer un nouveau mot de passe sécurisé" [ngClass]="{'is-invalid': entrepriseForm.get('pwd')?.invalid && entrepriseForm.get('pwd')?.touched}">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-briefcase me-2"></i>Informations de l'entreprise
+              </h5>
+              <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Nom de l'entreprise <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="companyname" class="form-control" placeholder="Votre entreprise">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Poste (Job Title) <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="jobtitle" class="form-control" placeholder="Ex: Directeur Général">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Département <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="departement" class="form-control" placeholder="Ex: Direction">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-image me-2"></i>Médias & Images
+              </h5>
+              <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Photo de profil</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'profilepicture')" accept="image/*">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Logo de l'entreprise</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'companylogo')" accept="image/*">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Photo de couverture</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'coverphoto')" accept="image/*">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-address-book me-2"></i>Contact & Réseaux Sociaux
+              </h5>
+              <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+                  <input type="number" formControlName="telephone" class="form-control" placeholder="Votre numéro">
+                </div>
+                <div class="col-md-8 mb-3">
+                  <label class="form-label">Adresse Physique</label>
+                  <input type="text" formControlName="adresse" class="form-control" placeholder="Adresse complète">
+                </div>
+              </div>
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Site Web (URL)</label>
+                  <input type="url" formControlName="urlcompany" class="form-control" placeholder="https://...">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien LinkedIn</label>
+                  <input type="url" formControlName="linkedinLink" class="form-control" placeholder="URL de votre profil LinkedIn">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien Facebook</label>
+                  <input type="url" formControlName="fbLink" class="form-control" placeholder="URL de votre profil Facebook">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien GitHub</label>
+                  <input type="url" formControlName="githubLink" class="form-control" placeholder="URL de votre profil GitHub">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-palette me-2"></i>Personnalisation de la carte
+              </h5>
+              <div class="row mb-5">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label d-block">Couleur Principale</label>
+                  <input type="color" formControlName="color" class="form-control form-control-color w-100" style="height: 40px;" title="Choisissez votre couleur">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Police de caractère (Font)</label>
+                  <select formControlName="police" class="form-select">
+                    <option value="">Sélectionner une police par défaut</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm" [disabled]="entrepriseForm.invalid">
+                  <i class="fa-solid fa-floppy-disk me-2"></i> Enregistrer et Mettre à jour
+                </button>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+    
+    </div>
+  </div>
+</main>
+<app-footer></app-footer>

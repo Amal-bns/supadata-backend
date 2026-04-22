@@ -1,0 +1,86 @@
+<div class="dizme_tm_mobile_menu" [class.is-open]="mobileMenuOpen">
+  <div class="mobile_menu_inner">
+    <div class="mobile_in">
+      <div class="logo">
+        <a routerLink="/" (click)="closeMobileMenu()" aria-label="Accueil">
+          <img src="assets/img/logo/logos.png" alt="Supadata" />
+        </a>
+      </div>
+
+      <div class="trigger">
+        <button
+          type="button"
+          class="hamburger hamburger--slider"
+          [class.is-active]="mobileMenuOpen"
+          (click)="toggleMobileMenu($event)"
+          [attr.aria-expanded]="mobileMenuOpen"
+          aria-label="Ouvrir le menu"
+        >
+          <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dropdown" *ngIf="mobileMenuOpen">
+    <div class="dropdown_inner">
+      <ul>
+        <li><a routerLink="/" (click)="closeMobileMenu()">Accueil</a></li>
+        <li><a routerLink="/about" (click)="closeMobileMenu()">À propos</a></li>
+        <li><a href="#BusinessesTeams" (click)="scrollTo('BusinessesTeams', $event)">Pour les entreprises &amp; équipes</a></li>
+        <li><a href="#Solutions" (click)="scrollTo('Solutions', $event)">Solutions</a></li>
+        <li><a routerLink="/contact" (click)="closeMobileMenu()">Contact</a></li>
+        <li *ngIf="!IsEntrepriseIn && !IsEmployerIn && !IsParticulierIn">
+          <a routerLink="/choix" (click)="closeMobileMenu()">
+            <i class="fa-solid fa-lock"></i>
+            Connexion
+          </a>
+        </li>
+        <li *ngIf="IsEntrepriseIn || IsEmployerIn || IsParticulierIn">
+          <a href="#" (click)="logout(); $event.preventDefault()">
+            <i class="fa-solid fa-unlock"></i>
+            Déconnexion
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="dizme_tm_header">
+  <div class="container">
+    <div class="inner">
+      <div class="logo">
+        <a routerLink="/" aria-label="Accueil"><img src="assets/img/logo/logos.png" alt="Supadata" /></a>
+      </div>
+
+      <div class="menu">
+        <ul class="anchor_nav">
+          <li><a routerLink="/">Accueil</a></li>
+          <li><a routerLink="/about">À propos</a></li>
+          <li [class.current]="activeSection === 'BusinessesTeams'">
+            <a href="#BusinessesTeams" (click)="scrollTo('BusinessesTeams', $event)">Pour les entreprises &amp; équipes</a>
+          </li>
+          <li [class.current]="activeSection === 'Solutions'">
+            <a href="#Solutions" (click)="scrollTo('Solutions', $event)">Solutions</a>
+          </li>
+          <li><a routerLink="/contact">Contact</a></li>
+          <li class="login_margin login_dropdown" *ngIf="!IsEntrepriseIn && !IsEmployerIn && !IsParticulierIn">
+            <a routerLink="/choix" class="login_trigger">
+              <i class="fa-solid fa-lock"></i>
+              <span>Connexion</span>
+            </a>
+          </li>
+          <li class="login_margin" *ngIf="IsEntrepriseIn || IsEmployerIn || IsParticulierIn">
+            <a href="#" (click)="logout(); $event.preventDefault()">
+              <i class="fa-solid fa-unlock"></i>
+              Déconnexion
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>

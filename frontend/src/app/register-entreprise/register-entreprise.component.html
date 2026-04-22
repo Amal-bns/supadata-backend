@@ -1,0 +1,299 @@
+<div class="min-vh-100 d-flex flex-column rbk-register-page">
+  <section class="rbk-register-hero">
+    <div class="container-fluid rbk-register-hero__inner rbk-register-pad">
+      <a class="rbk-register-hero__home" routerLink="/">&larr; Accueil</a>
+      <h1 class="rbk-register-hero__title">Inscription Entreprise</h1>
+      <p class="rbk-register-hero__subtitle">
+        Un formulaire clair, rapide et bien organise pour creer votre profil.
+      </p>
+      <img
+        class="rbk-register-hero__art"
+        src="assets/rbk_style/img/rbk-img/2.png"
+        alt="Illustration inscription entreprise"
+      >
+    </div>
+  </section>
+
+  <div class="d-flex flex-column flex-grow-1">
+    <main class="container-fluid rbk-register-pad rbk-register-main">
+      <div class="row g-3 g-xl-4 align-items-stretch">
+        <div class="col-12">
+          <div class="form_container rbk-register-shell">
+            <div class="row g-3 g-xl-4 align-items-stretch">
+              <div class="col-lg-4 col-xl-3">
+                <div id="left_form" class="rbk-register-side">
+                  <h2>Creez votre profil</h2>
+                  <p class="rbk-register-side__text">
+                    Ajoutez vos informations essentielles, vos visuels et vos liens en quelques etapes simples.
+                  </p>
+                  <img
+                    src="assets/rbk_style/img/rbk-img/1.png"
+                    class="rbk_bloc_left"
+                    alt="Registration illustration"
+                    loading="lazy"
+                  >
+                </div>
+              </div>
+
+              <div class="col-lg-8 col-xl-9">
+                <form
+                  (ngSubmit)="addNewEntreprise()"
+                  [formGroup]="entrepriseForm"
+                  id="custom"
+                  class="rbk-register-form"
+                  action=""
+                  method="POST"
+                  enctype="multipart/form-data"
+                >
+                  <input type="hidden" name="_token" value="B8PTcxNjjcvDMPcgBdSei2PFuUIlub0utu604Mkt">
+                  <input id="website" name="website" type="text" value="">
+
+                  <div class="rbk-step-tabs" role="tablist" aria-label="Etapes d'inscription">
+                    <button
+                      type="button"
+                      class="rbk-step-tab"
+                      [class.active]="currentStep === 1"
+                      (click)="goToStep(1)"
+                    >
+                      <span class="rbk-step-tab__title">Etape 1</span>
+                      <span class="rbk-step-tab__subtitle">Informations</span>
+                    </button>
+                    <button
+                      type="button"
+                      class="rbk-step-tab"
+                      [class.active]="currentStep === 2"
+                      (click)="goToStep(2)"
+                    >
+                      <span class="rbk-step-tab__title">Etape 2</span>
+                      <span class="rbk-step-tab__subtitle">Reseaux</span>
+                    </button>
+                  </div>
+
+                  <fieldset title="Etape 1" *ngIf="currentStep === 1" class="rbk-fieldset">
+                    <legend>Informations</legend>
+                    <p class="rbk-fieldset__intro">
+                      Commencez par les informations du profil et de l'entreprise.
+                    </p>
+
+                    <div class="row g-3 row_rbk">
+                      <div class="col-md-4">
+                        <div class="form-group rbk-upload-card">
+                          <input
+                            (change)="onFileSelected($event, 'profilepicture')"
+                            formControlName="profilepicture"
+                            type="file"
+                            id="profilePictureInput"
+                            name="profilepicture"
+                            accept="image/*"
+                            style="display: none;"
+                          >
+
+                          <label for="profilePictureInput" class="file-upload-label">
+                            <span class="plus-icon">+</span> Photo de profil
+                          </label>
+                          <button type="button" id="clearProfilePictureButton" class="suppBtn_rbk" style="display: none;">X</button>
+                        </div>
+                        <div id="profilePictureContainer" class="imgStyle" style="display: none;"></div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group rbk-upload-card">
+                          <input
+                            (change)="onFileSelected($event, 'companylogo')"
+                            formControlName="companylogo"
+                            type="file"
+                            id="companyLogoInput"
+                            name="companylogo"
+                            accept="image/*"
+                            style="display: none;"
+                          >
+                          <label for="companyLogoInput" class="file-upload-label">
+                            <span class="plus-icon">+</span> Logo de l'entreprise
+                          </label>
+                          <button type="button" id="clearCompanyLogoButton" class="suppBtn_rbk" style="display: none;">X</button>
+                        </div>
+                        <div id="companyLogoContainer" class="imgStyle" style="display: none;"></div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group rbk-upload-card">
+                          <input
+                            (change)="onFileSelected($event, 'coverphoto')"
+                            formControlName="coverphoto"
+                            type="file"
+                            id="coverPhotoInput"
+                            name="coverphoto"
+                            accept="image/*"
+                            style="display: none;"
+                          >
+                          <label for="coverPhotoInput" class="file-upload-label">
+                            <span class="plus-icon">+</span> Photo de couverture
+                          </label>
+                          <button type="button" id="clearCoverPhotoButton" class="suppBtn_rbk" style="display: none;">X</button>
+                        </div>
+                        <div id="coverPhotoContainer" class="imgStyle" style="display: none;"></div>
+                      </div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="nom" type="text" name="name" class="form-control" placeholder="First Name (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="prenom" type="text" name="prenom" class="form-control" placeholder="Last Name (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="jobtitle" type="text" name="jobtitle" class="form-control" placeholder="Job Title (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="departement" type="text" name="department" class="form-control" placeholder="Department">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="companyname" type="text" name="company_name" class="form-control" placeholder="Company Name (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="telephone" type="tel" name="telephone" class="form-control" placeholder="Telephone (*)" id="phone">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input
+                            formControlName="urlcompany"
+                            type="text"
+                            name="company_url"
+                            class="form-control"
+                            placeholder="Url Company (*)"
+                            onclick="afficherURL()"
+                            id="company_url"
+                          >
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="adresse" type="text" name="address" class="form-control" placeholder="Adresse">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="pwd" type="password" name="password" class="form-control" placeholder="Mot de passe (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-4">
+                        <div class="form-group">
+                          <input formControlName="email" type="email" name="email" class="form-control" placeholder="Email (*)">
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="labelCss">Color</label>
+                          <input type="color" name="color" class="form-control" placeholder="Color">
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-group">
+                          <label class="labelCss">Police</label>
+                          <select formControlName="police" class="form-control" name="police">
+                            <option value="'Arial', sans-serif">Arial</option>
+                            <option value="'Helvetica', sans-serif">Helvetica</option>
+                            <option value="'Times New Roman', serif">Times New Roman</option>
+                            <option value="'Verdana', sans-serif">Verdana</option>
+                            <option value="'Georgia', serif">Georgia</option>
+                            <option value="'Roboto', sans-serif">Roboto</option>
+                            <option value="'Open Sans', sans-serif">Open Sans</option>
+                            <option value="'Lato', sans-serif">Lato</option>
+                            <option value="'Roboto Slab', serif">Roboto Slab</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <fieldset title="Etape 2" *ngIf="currentStep === 2" class="rbk-fieldset">
+                    <legend>Liens</legend>
+                    <p class="rbk-fieldset__intro">
+                      Ajoutez vos reseaux professionnels pour completer le profil.
+                    </p>
+
+                    <div class="row g-3">
+                      <div class="col-md-6">
+                        <div class="form-group form_group_rbk">
+                          <label for="facebook">
+                            <i class="bi bi-facebook social-icon"></i>
+                          </label>
+                          <input formControlName="fbLink" type="text" id="facebook" name="facebooklink" placeholder="Lien Facebook" class="form-control">
+                        </div>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="form-group form_group_rbk">
+                          <label for="linkedin">
+                            <i class="bi bi-linkedin social-icon"></i>
+                          </label>
+                          <input formControlName="linkedinLink" type="text" id="linkedin" name="linkedinlink" placeholder="Lien LinkedIn" class="form-control">
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row g-3">
+                      <div class="col-md-12">
+                        <div class="form-group form_group_rbk">
+                          <label for="github">
+                            <i class="bi bi-github social-icon"></i>
+                          </label>
+                          <input formControlName="githubLink" type="text" id="github" name="githublink" placeholder="Lien GitHub" class="form-control">
+                        </div>
+                      </div>
+                    </div>
+                  </fieldset>
+
+                  <div class="custom-buttons d-flex align-items-center justify-content-between gap-2">
+                    <button type="button" class="button-back" *ngIf="currentStep === 2" (click)="prevStep()">Precedent</button>
+                    <span class="flex-grow-1"></span>
+                    <button type="button" class="button-next" *ngIf="currentStep === 1" (click)="nextStep()">Suivant</button>
+                    <input *ngIf="currentStep === 2" type="submit" class="finish" value="Terminer">
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <app-footer></app-footer>
+</div>
+
+<div class="cd-overlay-nav">
+  <span></span>
+</div>
+
+<div class="cd-overlay-content">
+  <span></span>
+</div>

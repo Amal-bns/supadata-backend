@@ -1,0 +1,154 @@
+.dizme_tm_mobile_menu .dropdown .dropdown_inner ul li .login_trigger{
+    text-decoration:none;
+    color:#000;
+    font-weight:500;
+    background: #fff;
+    font-family:jost,sans-serif;
+    transition:all .3s ease
+}
+.dizme_tm_mobile_menu .dropdown .dropdown_inner ul li {
+    text-decoration:none;
+    color:#000;
+    font-weight:500;
+    font-family:jost,sans-serif;
+    transition:all .3s ease
+}
+.dizme_tm_header {
+    position: fixed; /* Besh yo93ed dima lfou9 */
+    top: 0;
+    left: 0;
+    width: 100%;
+    background-color: #fff !important; /* Background abyadh dima */
+    z-index: 999; /* Besh ykoun fou9 el klem lkol */
+    box-shadow: 0px 2px 10px rgba(0,0,0,0.1); /* Chwaya dhall besh yebda mafsoul 3al page */
+    transition: all .3s ease;
+}
+
+/* Ki taamel scroll w tzid el classe .animate */
+.dizme_tm_header.animate {
+    background-color: #fff !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+}
+
+.dizme_tm_header .menu ul li {
+    color:#7c6cf2
+}
+/* Slightly tighter header for a cleaner hierarchy. */
+.dizme_tm_header .inner{
+    padding:3px 0
+}
+.dizme_tm_header .logo img{
+    max-height:44px;
+    width:auto
+}
+/* Header polish on Home (glass + subtle border). */
+.dizme_tm_header.animate{
+    background-color:rgba(255,255,255,.78)!important;
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(0,0,0,.06)
+}
+.dizme_tm_header .download_cv a{
+    border-color:rgba(124,108,242,.35)!important
+}
+.dizme_tm_header .download_cv a:before{
+    background:linear-gradient(135deg,var(--primary),var(--info))!important
+}
+
+.dizme_tm_mobile_menu {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1001;
+    display: none;
+}
+
+.dizme_tm_mobile_menu .mobile_menu_inner {
+    background: rgba(255,255,255,.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    box-shadow: 0 12px 30px rgba(15,23,42,.08);
+}
+
+.dizme_tm_mobile_menu .mobile_in {
+    min-height: 68px;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.dizme_tm_mobile_menu .logo img {
+    max-height: 40px;
+    width: auto;
+}
+
+.dizme_tm_mobile_menu .trigger {
+    display: flex;
+    align-items: center;
+}
+
+.dizme_tm_mobile_menu .hamburger {
+    padding: 8px;
+    border-radius: 12px;
+}
+
+.dizme_tm_mobile_menu .dropdown {
+    display: block;
+    background: rgba(255,255,255,.98);
+    border-bottom: 1px solid rgba(15,23,42,.08);
+    box-shadow: 0 18px 44px rgba(15,23,42,.10);
+}
+
+.dizme_tm_mobile_menu .dropdown_inner {
+    padding: 10px 16px 16px;
+}
+
+.dizme_tm_mobile_menu .dropdown_inner ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+}
+
+.dizme_tm_mobile_menu .dropdown_inner ul li a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 14px;
+    color: #0f172a;
+    text-decoration: none;
+    font-family: jost,sans-serif;
+    font-weight: 700;
+    background: rgba(248,250,252,.9);
+    border: 1px solid rgba(148,163,184,.18);
+}
+
+.dizme_tm_mobile_menu .dropdown_inner ul li a:hover {
+    background: rgba(233,230,255,.6);
+}
+
+.dizme_tm_header .anchor_nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.dizme_tm_header .anchor_nav .login_trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+@media (max-width: 991.98px) {
+    .dizme_tm_mobile_menu {
+        display: block;
+    }
+
+    .dizme_tm_header {
+        display: none;
+    }
+}

@@ -1,0 +1,110 @@
+/* Titres */
+.card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #4A3F85;
+}
+/* Inputs */
+.form-control {
+    border-radius: 6px;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    transition: border 0.3s, box-shadow 0.3s;
+}
+
+.form-control:focus {
+    border-color: #6c63ff;
+    box-shadow: 0 0 5px rgba(108, 99, 255, 0.3);
+}
+/* Container général */
+.container-fluid {
+    padding: 20px;
+    background-color: #f5f6fa;
+    min-height: 100vh;
+}
+
+.upload-grid {
+    display: grid;
+    gap: 14px;
+}
+
+.upload-card {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #e4e7ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(18, 38, 63, 0.05);
+}
+
+.upload-preview {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #eef2ff, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.upload-preview-cover {
+    border-radius: 12px;
+}
+
+.upload-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.upload-copy {
+    min-width: 0;
+}
+
+.upload-copy h6 {
+    margin: 0 0 4px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.upload-copy p {
+    margin: 0;
+    font-size: 0.83rem;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.upload-trigger {
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #4A3F85;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.upload-trigger:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 18px rgba(74, 63, 133, 0.18);
+}
+
+.upload-input {
+    display: none;
+}
+
+@media (max-width: 575.98px) {
+    .upload-card {
+        grid-template-columns: 1fr;
+        justify-items: start;
+    }
+}

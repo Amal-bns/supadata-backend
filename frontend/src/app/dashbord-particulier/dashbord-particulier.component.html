@@ -1,0 +1,226 @@
+<header>
+  <nav id="sidebarMenu" class="sidebar collapse d-lg-block">
+    <div class="list-group list-group-flush sidebar__nav">
+      <a routerLink="/card" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-id-card-clip" aria-hidden="true"></i>
+        <span>Ma carte</span>
+      </a>
+
+      <a routerLink="/contact" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+        <span>Contacts</span>
+      </a>
+    </div>
+
+    <div class="sidebar__footer">
+      <button type="button" class="btn btn-outline-danger w-100 sidebar__logout" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        D&eacute;connexion
+      </button>
+    </div>
+  </nav>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top topbar">
+    <div class="container-fluid">
+      <button
+        class="btn topbar__burger d-lg-none"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#sidebarMenu"
+        aria-controls="sidebarMenu"
+        aria-expanded="false"
+        aria-label="Afficher/Masquer le menu"
+      >
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+
+      <div class="sidebar__brand">
+        <a class="sidebar__brandLink" routerLink="/" aria-label="Accueil">
+          <img class="sidebar__logo" src="assets/img/logo/logos.png" alt="Logo" loading="eager" />
+        </a>
+      </div>
+
+      <div class="topbar__title">
+        <div class="topbar__titleMain">bienvenue</div>
+        <div class="topbar__titleSub text-muted">Dashboard Particulier</div>
+      </div>
+
+      <div class="topbar__actions">
+        <div class="dropdown">
+          <button
+            class="btn topbar__profile dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+            <span class="topbar__name">{{ userDetailsParticulier?.nom || 'Compte' }}</span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end topbar__menu">
+            <li>
+              <a class="dropdown-item" routerLink="/card">
+                <i class="fa-solid fa-id-card-clip me-2" aria-hidden="true"></i>
+                Ma carte
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" [routerLink]="'/card'" [queryParams]="{ edit: 1 }">
+                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
+                Modifier la carte
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <button type="button" class="dropdown-item text-danger" (click)="logout()">
+                <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>
+                D&eacute;connexion
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="main-content">
+  <div class="container-fluid pt-4 pb-5">
+    <div class="row mb-4 align-items-center">
+      <div class="col-md-8">
+        <h2 class="fw-bold">{{ isEditing ? 'Modification du Profil' : 'Mon Tableau de Bord' }}</h2>
+      </div>
+      <div class="col-md-4 text-end">
+        <button class="btn" [ngClass]="isEditing ? 'btn-outline-secondary' : 'btn-primary'" (click)="toggleEdit()">
+          <i class="fa-solid" [ngClass]="isEditing ? 'fa-arrow-left' : 'fa-pen-to-square'"></i>
+          {{ isEditing ? ' Annuler' : ' Modifier mon profil' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-12">
+        <div *ngIf="!isEditing" class="animate-fade">
+          <div class="card shadow-sm border-0 mb-4 bg-primary text-white">
+            <div class="card-body p-4 text-center">
+              <h5 class="opacity-75">Mon profil particulier</h5>
+              <div class="display-6 fw-bold">{{ userDetailsParticulier?.nom }} {{ userDetailsParticulier?.prenom }}</div>
+              <p class="mb-0">Gérez rapidement vos informations personnelles</p>
+            </div>
+          </div>
+
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h5 class="fw-bold mb-3">Mes informations</h5>
+              <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span><i class="fa-solid fa-envelope me-2 text-primary"></i> Email</span>
+                  <span class="text-muted">{{ userDetailsParticulier?.email || 'Non renseigné' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span><i class="fa-solid fa-phone me-2 text-success"></i> Téléphone</span>
+                  <span class="text-muted">{{ userDetailsParticulier?.telephone || 'Non renseigné' }}</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                  <span><i class="fa-solid fa-location-dot me-2 text-warning"></i> Adresse</span>
+                  <span class="text-muted">{{ userDetailsParticulier?.adresse || 'Non renseignée' }}</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3 animate-fade" *ngIf="isEditing">
+          <div class="card-body p-4">
+            <form [formGroup]="particulierForm" (ngSubmit)="updateProfile()">
+              <h5 class="text-primary border-bottom pb-2 mb-4">
+                <i class="fa-solid fa-user me-2"></i>Informations personnelles
+              </h5>
+
+              <div class="row mb-3">
+                <div class="col-md-9 mb-6">
+                  <label class="form-label">Nom <span class="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    formControlName="nom"
+                    class="form-control"
+                    placeholder="Votre nom"
+                    [ngClass]="{'is-invalid': particulierForm.get('nom')?.invalid && particulierForm.get('nom')?.touched}"
+                  />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Pr&eacute;nom <span class="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    formControlName="prenom"
+                    class="form-control"
+                    placeholder="Votre prénom"
+                    [ngClass]="{'is-invalid': particulierForm.get('prenom')?.invalid && particulierForm.get('prenom')?.touched}"
+                  />
+                </div>
+              </div>
+
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email <span class="text-danger">*</span></label>
+                  <input
+                    type="email"
+                    formControlName="email"
+                    class="form-control"
+                    placeholder="Ex: nom@email.com"
+                    [ngClass]="{'is-invalid': particulierForm.get('email')?.invalid && particulierForm.get('email')?.touched}"
+                  />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nouveau mot de passe <span class="text-danger">*</span></label>
+                  <input
+                    type="password"
+                    formControlName="pwd"
+                    class="form-control"
+                    placeholder="Créer un nouveau mot de passe"
+                    [ngClass]="{'is-invalid': particulierForm.get('pwd')?.invalid && particulierForm.get('pwd')?.touched}"
+                  />
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-4">
+                <i class="fa-solid fa-address-book me-2"></i>Coordonn&eacute;es
+              </h5>
+
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+                  <input
+                    type="text"
+                    formControlName="telephone"
+                    class="form-control"
+                    placeholder="Votre numéro"
+                    [ngClass]="{'is-invalid': particulierForm.get('telephone')?.invalid && particulierForm.get('telephone')?.touched}"
+                  />
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Adresse</label>
+                  <input
+                    type="text"
+                    formControlName="adresse"
+                    class="form-control"
+                    placeholder="Votre adresse"
+                  />
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm" [disabled]="particulierForm.invalid">
+                  <i class="fa-solid fa-floppy-disk me-2"></i> Enregistrer et mettre à jour
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+     
+    </div>
+  </div>
+</main>
+
+<app-footer></app-footer>

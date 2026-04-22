@@ -1,0 +1,523 @@
+
+<header>
+  <nav id="sidebarMenu" class="sidebar collapse d-lg-block">
+    
+
+    <div class="list-group list-group-flush sidebar__nav">
+      
+
+      <a routerLink="/card" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-id-card-clip" aria-hidden="true"></i>
+        <span>Ma carte</span>
+      </a>
+
+      <a routerLink="/contact" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+        <i class="fa-solid fa-address-book" aria-hidden="true"></i>
+        <span>Contacts</span>
+      </a>
+
+      
+    </div>
+
+    <div class="sidebar__footer">
+      <button type="button" class="btn btn-outline-danger w-100 sidebar__logout" (click)="logout()">
+        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+        D&eacute;connexion
+      </button>
+    </div>
+  </nav>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top topbar">
+    <div class="container-fluid">
+      <button
+        class="btn topbar__burger d-lg-none"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#sidebarMenu"
+        aria-controls="sidebarMenu"
+        aria-expanded="false"
+        aria-label="Afficher/Masquer le menu"
+      >
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+      </button>
+    <div class="sidebar__brand">
+      <a class="sidebar__brandLink" routerLink="/" aria-label="Accueil">
+        <img class="sidebar__logo" src="assets/img/logo/logos.png" alt="Logo" loading="eager" />
+      </a>
+    </div>
+      <div class="topbar__title">
+        <div class="topbar__titleMain"> bienvenue</div>
+        <div class="topbar__titleSub text-muted">Dashboard Employer </div>
+      </div>
+
+      <div class="topbar__actions">
+       
+
+
+
+       
+
+        <div class="dropdown">
+          <button
+            class="btn topbar__profile dropdown-toggle"
+            type="button"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+          >
+           <img
+              class="vcard-avatar"
+              [src]="getUploadUrl(userDetailsEmployer?.profilepicture, placeholders.avatar)"
+              (error)="onImgError($event, placeholders.avatar)"
+              alt="Photo de profil"
+              loading="eager"
+            />
+            <span class="topbar__name">{{ userDetailsEmployer?.nom || 'Compte' }}</span>
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end topbar__menu">
+            <li>
+              <a class="dropdown-item" routerLink="/card">
+                <i class="fa-solid fa-id-card-clip me-2" aria-hidden="true"></i>
+                Ma carte
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item" [routerLink]="'/card'" [queryParams]="{ edit: 1 }">
+                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
+                Modifier la carte
+              </a>
+            </li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+              <button type="button" class="dropdown-item text-danger" (click)="logout()">
+                <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>
+                D&eacute;connexion
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="main-content">
+  <div class="container-fluid pt-4 pb-5">
+    
+    <div class="row mb-4 align-items-center">
+      <div class="col-md-8">
+        <h2 class="fw-bold">{{ isEditing ? 'Modification du Profil' : 'Mon Tableau de Bord' }}</h2>
+      </div>
+      <div class="col-md-4 text-end">
+        <button class="btn" [ngClass]="isEditing ? 'btn-outline-secondary' : 'btn-primary'" (click)="toggleEdit()">
+          <i class="fa-solid" [ngClass]="isEditing ? 'fa-arrow-left' : 'fa-pen-to-square'"></i>
+          {{ isEditing ? ' Annuler' : ' Modifier mon profil' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col-lg-7">
+        
+        <div *ngIf="!isEditing" class="animate-fade">
+          <div class="card shadow-sm border-0 mb-4 bg-primary text-white">
+            <div class="card-body p-4 text-center">
+               <h5 class="opacity-75">Vues de votre carte</h5>
+               <div class="display-3 fw-bold">128</div>
+               <p class="mb-0"><i class="fa-solid fa-arrow-up"></i> +15% cette semaine</p>
+            </div>
+          </div>
+          
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+               <h5 class="fw-bold mb-3">Mes Services</h5>
+               <ul class="list-group list-group-flush">
+                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <span><i class="fa-solid fa-qrcode me-2 text-primary"></i> Partage par QR Code</span>
+                    <span class="badge bg-success rounded-pill">Actif</span>
+                 </li>
+                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                    <span><i class="fa-solid fa-bolt me-2 text-warning"></i> Technologie NFC</span>
+                    <span class="badge bg-success rounded-pill">Prêt</span>
+                 </li>
+               </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-3 animate-fade" *ngIf="isEditing">
+          <div class="card-body p-4">
+              
+            <form [formGroup]="employerForm" (ngSubmit)="updateProfile()">
+              
+              <h5 class="text-primary border-bottom pb-2 mb-4">
+                <i class="fa-solid fa-user-shield me-2"></i>Identité & Sécurité
+              </h5>
+              <div class="row mb-3">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nom <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="nom" class="form-control" placeholder="Votre nom" [ngClass]="{'is-invalid': employerForm.get('nom')?.invalid && employerForm.get('nom')?.touched}">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Prénom <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="prenom" class="form-control" placeholder="Votre prénom" [ngClass]="{'is-invalid': employerForm.get('prenom')?.invalid && employerForm.get('prenom')?.touched}">
+                </div>
+              </div>
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email <span class="text-danger">*</span></label>
+                  <input type="email" formControlName="email" class="form-control" placeholder="Ex: nom@entreprise.com" [ngClass]="{'is-invalid': employerForm.get('email')?.invalid && employerForm.get('email')?.touched}">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Nouveau Mot de Passe <span class="text-danger">*</span></label>
+                  <input type="password" formControlName="pwd" class="form-control" placeholder="Créer un nouveau mot de passe sécurisé" [ngClass]="{'is-invalid': employerForm.get('pwd')?.invalid && employerForm.get('pwd')?.touched}">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-briefcase me-2"></i>Informations Professionnelles
+              </h5>
+              <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Nom de l'entreprise <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="companyname" class="form-control" placeholder="Votre entreprise">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Poste (Job Title) <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="jobtitle" class="form-control" placeholder="Ex: Ingénieur logiciel">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Département <span class="text-danger">*</span></label>
+                  <input type="text" formControlName="departement" class="form-control" placeholder="Ex: Informatique">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-image me-2"></i>Médias & Images
+              </h5>
+              <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Photo de profil</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'profilepicture')" accept="image/*">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Logo de l'entreprise</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'companylogo')" accept="image/*">
+                </div>
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Photo de couverture</label>
+                  <input type="file" class="form-control" (change)="onFileSelected($event, 'coverphoto')" accept="image/*">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-address-book me-2"></i>Contact & Réseaux Sociaux
+              </h5>
+              <div class="row mb-3">
+                <div class="col-md-4 mb-3">
+                  <label class="form-label">Téléphone <span class="text-danger">*</span></label>
+                  <input type="number" formControlName="telephone" class="form-control" placeholder="Votre numéro">
+                </div>
+                <div class="col-md-8 mb-3">
+                  <label class="form-label">Adresse Physique</label>
+                  <input type="text" formControlName="adresse" class="form-control" placeholder="Adresse complète">
+                </div>
+              </div>
+              <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Site Web (URL)</label>
+                  <input type="url" formControlName="urlcompany" class="form-control" placeholder="https://...">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien LinkedIn</label>
+                  <input type="url" formControlName="linkedinLink" class="form-control" placeholder="URL de votre profil LinkedIn">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien Facebook</label>
+                  <input type="url" formControlName="fbLink" class="form-control" placeholder="URL de votre profil Facebook">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Lien GitHub</label>
+                  <input type="url" formControlName="githubLink" class="form-control" placeholder="URL de votre profil GitHub">
+                </div>
+              </div>
+
+              <h5 class="text-primary border-bottom pb-2 mb-4 mt-5">
+                <i class="fa-solid fa-palette me-2"></i>Personnalisation de la carte
+              </h5>
+              <div class="row mb-5">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label d-block">Couleur Principale</label>
+                  <input type="color" formControlName="color" class="form-control form-control-color w-100" style="height: 40px;" title="Choisissez votre couleur">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Police de caractère (Font)</label>
+                  <select formControlName="police" class="form-select">
+                    <option value="">Sélectionner une police par défaut</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <button type="submit" class="btn btn-primary btn-lg px-5 shadow-sm" [disabled]="employerForm.invalid">
+                  <i class="fa-solid fa-floppy-disk me-2"></i> Enregistrer et Mettre à jour
+                </button>
+              </div>
+
+            </form>
+
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="sticky-top dashboard-preview">
+          <p class="text-center text-muted small fw-bold text-uppercase">Aperçu de votre carte</p>
+          
+          <div class="rbk-page" *ngIf="userDetailsEmployer" [ngStyle]="cardCssVars(userDetailsEmployer)">
+  <div class="container bizcard-container">
+    <article class="vcard" role="region" aria-label="Digital business card">
+      <header class="vcard-cover">
+        <img
+          class="vcard-cover__img vcard-cover__img--blur"
+          [src]="getUploadUrl(userDetailsEmployer?.coverphoto, placeholders.cover)"
+          (error)="onImgError($event, placeholders.cover)"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+        />
+        <img
+          class="vcard-cover__img vcard-cover__img--main"
+          [src]="getUploadUrl(userDetailsEmployer?.coverphoto, placeholders.cover)"
+          (error)="onImgError($event, placeholders.cover)"
+          alt="Cover photo"
+          loading="eager"
+        />
+        <div class="vcard-cover__overlay" aria-hidden="true"></div>
+
+        <img
+          class="vcard-cover__logo"
+          [src]="getUploadUrl(userDetailsEmployer?.companylogo, placeholders.logo)"
+          (error)="onImgError($event, placeholders.logo)"
+          alt="Company logo"
+          loading="eager"
+        />
+      </header>
+
+      <div class="vcard-body">
+        <div class="vcard-header">
+          <div class="vcard-avatarWrap" aria-hidden="true">
+            <img
+              class="vcard-avatar"
+              [src]="getUploadUrl(userDetailsEmployer?.profilepicture, placeholders.avatar)"
+              (error)="onImgError($event, placeholders.avatar)"
+              alt="Photo de profil"
+              loading="eager"
+            />
+          </div>
+
+          <div class="vcard-headline">
+            <h1 class="vcard-name">{{ userDetailsEmployer?.nom }} {{ userDetailsEmployer?.prenom }}</h1>
+            <p class="vcard-title" *ngIf="userDetailsEmployer?.jobtitle">{{ userDetailsEmployer?.jobtitle }}</p>
+          </div>
+        </div>
+
+        <div class="vcard-actions" aria-label="Quick actions">
+          <a class="vbtn vbtn--primary" *ngIf="userDetailsEmployer?.telephone" [href]="'tel:' + (userDetailsEmployer?.telephone || '')" aria-label="Call">
+            <i class="fa-solid fa-phone"></i>
+            Call
+          </a>
+
+          <a class="vbtn vbtn--ghost" *ngIf="userDetailsEmployer?.email" [href]="'mailto:' + (userDetailsEmployer?.email || '')" aria-label="Email">
+            <i class="fa-solid fa-envelope"></i>
+            Email
+          </a>
+
+          <button
+            type="button"
+            class="vbtn vbtn--soft"
+            data-bs-toggle="modal"
+            data-bs-target="#exampleModal"
+            aria-label="Enregistrer le contact"
+          >
+            <i class="fa-solid fa-address-card"></i>
+            Enregistrer
+          </button>
+
+          <a
+            class="vbtn vbtn--ghost"
+            *ngIf="formatUrl(userDetailsEmployer?.urlcompany) as site"
+            [href]="site"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Visit website"
+          >
+            <i class="fa-solid fa-globe"></i>
+            Website
+          </a>
+        </div>
+
+        <section class="vcard-section" aria-label="Coordonn&eacute;es">
+          <h2 class="vcard-section__title">Coordonn&eacute;es</h2>
+
+          <div class="vinfo">
+            <a class="vinfo-row" *ngIf="userDetailsEmployer?.email" [href]="'mailto:' + (userDetailsEmployer?.email || '')">
+              <span class="vinfo-row__icon"><i class="fa fa-envelope" aria-hidden="true"></i></span>
+              <span class="vinfo-row__label">EMAIL</span>
+              <span class="vinfo-row__value">{{ userDetailsEmployer?.email }}</span>
+            </a>
+
+            <a class="vinfo-row" *ngIf="userDetailsEmployer?.telephone" [href]="'tel:' + (userDetailsEmployer?.telephone || '')">
+              <span class="vinfo-row__icon"><i class="fa fa-phone" aria-hidden="true"></i></span>
+              <span class="vinfo-row__label">PHONE</span>
+              <span class="vinfo-row__value">{{ userDetailsEmployer?.telephone }}</span>
+            </a>
+
+            <div class="vinfo-row vinfo-row--static" *ngIf="userDetailsEmployer?.adresse">
+              <span class="vinfo-row__icon"><i class="fa fa-map-marker" aria-hidden="true"></i></span>
+              <span class="vinfo-row__label">LOCATION</span>
+              <span class="vinfo-row__value">{{ userDetailsEmployer?.adresse }}</span>
+            </div>
+
+            <ng-container *ngIf="userDetailsEmployer?.urlcompany">
+              <a
+                class="vinfo-row"
+                *ngIf="formatUrl(userDetailsEmployer?.urlcompany) as site2; else websiteStatic"
+                [href]="site2"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="vinfo-row__icon"><i class="fa fa-globe" aria-hidden="true"></i></span>
+                <span class="vinfo-row__label">WEBSITE</span>
+                <span class="vinfo-row__value">{{ userDetailsEmployer?.urlcompany }}</span>
+              </a>
+              <ng-template #websiteStatic>
+                <div class="vinfo-row vinfo-row--static">
+                  <span class="vinfo-row__icon"><i class="fa fa-globe" aria-hidden="true"></i></span>
+                  <span class="vinfo-row__label">WEBSITE</span>
+                  <span class="vinfo-row__value">{{ userDetailsEmployer?.urlcompany }}</span>
+                </div>
+              </ng-template>
+            </ng-container>
+          </div>
+        </section>
+
+        <section
+          class="vcard-section"
+          
+          aria-label="Social links"
+        >
+          <h2 class="vcard-section__title">Social</h2>
+
+          <div class="vsocial">
+            <a
+              class="vsocial-card"
+             
+              [attr.href]="formatUrl(userDetailsEmployer?.fblink) || null"
+              target="_blank"
+              rel="noopener noreferrer"
+              [class.vsocial-card--disabled]="!formatUrl(userDetailsEmployer?.fblink)"
+            >
+              <span class="vsocial-card__icon"><i class="fa-brands fa-facebook-f"></i></span>
+              <span class="vsocial-card__meta">
+                <span class="vsocial-card__title">Facebook</span>
+                <span class="vsocial-card__url">{{ userDetailsEmployer?.fblink }}</span>
+              </span>
+            </a>
+
+            <a
+              class="vsocial-card"
+              
+              [attr.href]="formatUrl(userDetailsEmployer?.linkedinlink) || null"
+              target="_blank"
+              rel="noopener noreferrer"
+              [class.vsocial-card--disabled]="!formatUrl(userDetailsEmployer?.linkedinlink)"
+            >
+              <span class="vsocial-card__icon"><i class="fa-brands fa-linkedin-in"></i></span>
+              <span class="vsocial-card__meta">
+                <span class="vsocial-card__title">LinkedIn</span>
+                <span class="vsocial-card__url">{{ userDetailsEmployer?.linkedinlink }}</span>
+              </span>
+            </a>
+
+            <a
+              class="vsocial-card"
+             
+              [attr.href]="formatUrl(userDetailsEmployer?.githublink) || null"
+              target="_blank"
+              rel="noopener noreferrer"
+              [class.vsocial-card--disabled]="!formatUrl(userDetailsEmployer?.githublink)"
+            >
+              <span class="vsocial-card__icon"><i class="fa-brands fa-github"></i></span>
+              <span class="vsocial-card__meta">
+                <span class="vsocial-card__title">GitHub</span>
+                <span class="vsocial-card__url">{{ userDetailsEmployer?.githublink }}</span>
+              </span>
+            </a>
+          </div>
+        </section>
+      </div>
+    </article>
+  </div>
+
+  <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="z-index: 99999">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Email 's details to yourself</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/send-email" method="POST">
+          <div class="modal-body">
+            <div class="mb-3">
+              <input
+                type="text"
+                class="rbk_control_modal"
+                id="recipient-name"
+                name="email"
+                placeholder="Your Email address:"
+              />
+
+              <input type="hidden" name="url" value="" />
+              <input type="hidden" name="name" value="" />
+              <input type="hidden" name="id" value="" />
+              <input type="hidden" name="email2" value="" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">
+              <i class="fa-solid fa-xmark"></i> Close
+            </button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> Send
+            </button>
+          </div>
+        </form>
+        <div class="container">
+          <div class="spaceQrCode">
+            <div class="row">
+              <div class="col-md-6">
+                <p class="scanCssTitle">Scan business card</p>
+                <p class="scanCssSousTitle">QR code</p>
+              </div>
+              <div class="col-md-6">
+                <span class="qrCodeCss"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+<app-footer></app-footer>
