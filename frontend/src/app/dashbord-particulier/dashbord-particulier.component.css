@@ -1,8 +1,5 @@
 :host {
   display: block;
-}
-
-:host {
   --brand: #2ba9e1;
   --ink: #0f172a;
   --muted: rgba(15, 23, 42, 0.65);
@@ -16,6 +13,7 @@
   position: fixed;
   inset: 0 auto 0 0;
   width: 260px;
+  height: 100vh !important;
   padding: 65px 12px 16px 12px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 1) 0%, rgba(248, 250, 252, 1) 100%);
   border-right: 1px solid rgba(148, 163, 184, 0.22);
@@ -47,7 +45,7 @@
 }
 
 .sidebar__nav {
-  margin-top: 12px;
+  margin-top: 60px;
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid rgba(148, 163, 184, 0.18);
@@ -99,6 +97,12 @@
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
   z-index: 1050;
+  overflow: visible;
+}
+
+.topbar .container-fluid {
+  gap: 12px;
+  overflow: visible;
 }
 
 .topbar__burger {
@@ -130,6 +134,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  position: relative;
+  overflow: visible;
 }
 
 .topbar__btn i {
@@ -164,9 +170,15 @@
 }
 
 .topbar__menu {
+  min-width: 340px;
+  width: min(360px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   border-radius: 14px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   box-shadow: 0 20px 54px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+  right: 0;
+  left: auto;
 }
 
 .main {
@@ -182,6 +194,9 @@
 @media (min-width: 992px) {
   .main {
     padding-left: 260px;
+  }
+  .main-content {
+    padding-left: 280px;
   }
   .topbar {
     padding-left: 26px;
@@ -259,7 +274,7 @@
 }
 
 .main-content {
-    padding: 55px 92px 55px;
+    padding: 95px 20px 50px;
     max-width: 1200px;
     margin: 0 auto;
 }
@@ -280,24 +295,38 @@
   }
 }
 
+/* Responsive: tablet and mobile */
 @media (max-width: 991.98px) {
+  /* Sidebar mobile: keep Bootstrap collapse and slide from the left */
   .sidebar {
-    width: min(55vw, 200px);
-    padding-top: 200px;
-    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
-    
-    /* Zidna hethom bech nkhabiw l'menu w na3mlou animation mzyana */
+    width: min(82vw, 280px);
+    max-width: 280px;
+    inset: 70px auto 0 0;
+    height: calc(100vh - 70px) !important;
+    padding: 16px 12px;
     transform: translateX(-100%);
-    transition: transform 0.3s ease-in-out;
+    transition: transform 0.3s ease-in-out !important;
+    z-index: 1040;
   }
 
-  /* El class hethi bech nzidouha bel JavaScript bech l'menu yet7al */
-  .sidebar.open {
-    transform: translateX(0);
+  .sidebar.collapse {
+    display: flex !important;
+    visibility: hidden;
+    pointer-events: none;
   }
-  /* El class hethi bech nzidouha bel JavaScript bech l'menu yet7al */
-  .sidebar.open {
-    transform: translateX(0) !important;
+
+  .sidebar.collapse:not(.show) {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.collapse.show,
+  .sidebar.collapsing {
+    display: flex !important;
+    visibility: visible !important;
+    pointer-events: auto;
+    transform: translateX(0);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.18);
+    overflow: hidden;
   }
 
   .topbar {
@@ -308,7 +337,6 @@
 
   .topbar .container-fluid {
     align-items: center;
-    gap: 10px;
   }
 
   .topbar__title {
@@ -322,7 +350,21 @@
     flex-wrap: wrap;
   }
 
-  
+  .topbar__titleMain {
+    font-size: 15px;
+  }
+
+  .topbar__titleSub {
+    font-size: 11px;
+  }
+
+  .topbar__profile {
+    padding: 6px 8px;
+  }
+
+  .main-content {
+    padding: 95px 15px 30px !important;
+  }
 
   .dashboard-preview,
   .sticky-top {
@@ -331,7 +373,16 @@
   }
 }
 
+/* Responsive: phone only */
 @media (max-width: 767.98px) {
+  .topbar__menu {
+    min-width: 0;
+    width: min(340px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    right: 0;
+    left: auto;
+  }
+
   .topbar__titleMain {
     font-size: 14px;
   }
@@ -353,7 +404,7 @@
   }
 
   .main-content {
-    padding: 98px 12px 20px;
+    padding: 90px 10px 20px !important;
   }
 
   .bizcard-container {
@@ -368,3 +419,13 @@
   }
 }
 
+/* Force le bon decalage desktop pour que le contenu ne passe jamais sous la sidebar. */
+@media (min-width: 992px) {
+  .main-content {
+    margin-left: 260px;
+    max-width: calc(100% - 260px);
+    padding: 95px 20px 50px;
+  }
+}
+
+@import '../shared/profile-visibility.css';

@@ -1,0 +1,94 @@
+<app-header></app-header>
+
+<section class="explorer-page">
+  <div class="explorer-shell">
+    <div class="explorer-hero">
+      <span class="explorer-kicker">Annuaire public</span>
+      <h1>Decouvrez les cartes de visite publiques</h1>
+      <p>Recherchez des profils publics par nom, prenom, poste ou entreprise.</p>
+    </div>
+
+    <div class="explorer-toolbar">
+      <div class="explorer-field explorer-field--search">
+        <label for="searchInput">Recherche</label>
+        <input
+          id="searchInput"
+          type="text"
+          [(ngModel)]="searchKeyword"
+          (ngModelChange)="onSearchChange()"
+          placeholder="Nom, prenom, poste, entreprise"
+        />
+      </div>
+
+      <div class="explorer-field">
+        <label for="roleFilter">Role</label>
+        <select
+          id="roleFilter"
+          [(ngModel)]="selectedRole"
+          (change)="onRoleChange()"
+        >
+          <option *ngFor="let role of roleOptions" [value]="role.value">
+            {{ role.label }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="explorer-state" *ngIf="isLoading">
+      <div class="explorer-loader"></div>
+      <p>Chargement des cartes publiques...</p>
+    </div>
+
+    <div class="explorer-state" *ngIf="!isLoading && !users.length">
+      <h3>Aucune carte publique trouvee</h3>
+      <p>Essayez un autre mot-cle ou changez le role selectionne.</p>
+    </div>
+
+    <div class="explorer-grid" *ngIf="!isLoading && paginatedUsers.length">
+      <article class="profile-card" *ngFor="let user of paginatedUsers; trackBy: trackByUser">
+        <div class="profile-card__media">
+          <img
+            [src]="getImageUrl(user.profilePicture)"
+            [alt]="user.fullName || 'Profil public'"
+          />
+        </div>
+
+        <div class="profile-card__body">
+          <span class="profile-card__role">{{ getRoleLabel(user.role) }}</span>
+          <h3>{{ user.fullName || ((user.prenom || '') + ' ' + (user.nom || '')).trim() }}</h3>
+          <p class="profile-card__title">{{ user.jobTitle || 'Membre public' }}</p>
+          <p class="profile-card__company">{{ user.companyName || 'SUPADATA' }}</p>
+
+          <a
+            class="profile-card__button"
+            [routerLink]="getProfileLink(user)"
+            [queryParams]="getProfileQueryParams(user)"
+          >
+            Voir le profil
+          </a>
+        </div>
+      </article>
+    </div>
+
+    <div class="explorer-pagination" *ngIf="!isLoading && totalPages > 1">
+      <button type="button" (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">
+        Precedent
+      </button>
+
+      <button
+        type="button"
+        *ngFor="let page of pages"
+        (click)="goToPage(page)"
+        [class.is-active]="page === currentPage"
+      >
+        {{ page }}
+      </button>
+
+      <button type="button" (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">
+        Suivant
+      </button>
+    </div>
+  </div>
+</section>
+
+<app-footer></app-footer>

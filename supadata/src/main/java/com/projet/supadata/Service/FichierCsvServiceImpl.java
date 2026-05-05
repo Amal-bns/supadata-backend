@@ -52,10 +52,12 @@ public class FichierCsvServiceImpl implements FichierCsvService{
     private BCryptPasswordEncoder bCryptPasswordEncoder = new BCryptPasswordEncoder();
 
     @Override
+
     public FichierCsv ajouterFichierCsv(long responsableEntrepriseId, FichierCsv fichierCsv) {
+        // Vérifier si le responsableEntreprise existe
       ResponsableEntreprise responsableEntreprise= responsableEntrepriseRepository.findById(responsableEntrepriseId)
                 .orElseThrow(() -> new RuntimeException("fichierCsv not found"));
-
+// Associer le fichierCsv au responsableEntreprise
         fichierCsv.setResponsableEntreprise(responsableEntreprise);
         fichierCsv.setFichier(fichierCsv.getFichier());
 
@@ -71,36 +73,36 @@ public class FichierCsvServiceImpl implements FichierCsvService{
     public Optional<FichierCsv> afficherFichierCsvById(Long id) {
         return fichierCsvRepository.findById(id);
     }
-
+// transactional est pour s'assurer que toutes les opérations d'importation (sauvegarde du fichier, création des employés, envoi des emails) sont traitées comme une seule unité de travail. Si une étape échoue, toutes les modifications seront annulées pour maintenir l'intégrité des données.
     @Transactional
-
+// Cette méthode gère l'importation des employés à partir d'un fichier Excel. Elle effectue plusieurs étapes :
     public void importEmployeesFromExcel(MultipartFile file, Long entrepriseId) {
-
+// 1. Vérifie que le fichier n'est pas vide
         if (file.isEmpty()) {
             throw new RuntimeException("Fichier vide !");
         }
 
         String filename = file.getOriginalFilename();
-
+// 2.Vérifie que le fichier a un nom valide
         if (filename == null) {
             throw new RuntimeException("Nom fichier invalide");
         }
-
+// 3. Vérifie que le fichier a une extension valide (xlsx ou xls)
         try {
 
             // =========================
-            // 1. Save file to folder
+            // 4. Save file to folder
             // =========================
             String uploadDir = "C:/PFE/frontend/src/assets/uploads/";
             Path uploadPath = Paths.get(uploadDir);
-
+// Créer le dossier s'il n'existe pas
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
             }
-
+// Générer un nom de fichier unique pour éviter les conflits
             String newFileName = System.currentTimeMillis() + "_" + filename;
             Path filePath = uploadPath.resolve(newFileName);
-
+// Enregistrer le fichier sur le disque
             Files.copy(file.getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
 
             // =========================
@@ -123,6 +125,7 @@ public class FichierCsvServiceImpl implements FichierCsvService{
             // =========================
             // 4. Read Excel
             // =========================
+ // workbook est pour lire le contenu du fichier Excel, que ce soit au format .xlsx (XSSFWorkbook) ou .xls (HSSFWorkbook). En fonction de l'extension du fichier, on utilise la classe appropriée pour créer une instance de Workbook qui nous permettra de parcourir les feuilles et les lignes du fichier Excel.
             Workbook workbook;
 
             if (filename.endsWith(".xlsx")) {

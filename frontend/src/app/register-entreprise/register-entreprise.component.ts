@@ -126,7 +126,6 @@ export class RegisterEntrepriseComponent {
  
      const data = {
        nom: v.nom,
-     
        email: v.email,
        pwd: v.pwd,
        companyname: v.companyname,

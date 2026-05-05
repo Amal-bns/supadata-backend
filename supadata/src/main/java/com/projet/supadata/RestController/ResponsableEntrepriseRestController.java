@@ -1,7 +1,4 @@
 package com.projet.supadata.RestController;
-
-
-
 import com.projet.supadata.Entity.Employer;
 import com.projet.supadata.Entity.EmployerRequest;
 import com.projet.supadata.Entity.ResponsableEntreprise;
@@ -30,8 +27,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
 @RestController
-@RequestMapping(value = "/rentreprise")
+@RequestMapping(value = "/rentreprise")// Toutes les URLs commenceront par http://localhost:8081/api/rentreprise
 @CrossOrigin("*")
 public class ResponsableEntrepriseRestController {
 
@@ -71,13 +69,16 @@ public class ResponsableEntrepriseRestController {
         return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
     }
 }*/
-
+// Version améliorée avec gestion des images et DTO
  @PostMapping(
          value = "/ajouterResponsable", // Change ça par ton vrai path
          consumes = MediaType.MULTIPART_FORM_DATA_VALUE
  )
+
+ // Utilise un DTO pour recevoir les données textuelles et les fichiers séparément, ce qui est plus propre que d'essayer de faire du multipart avec une entité complète
  public ResponseEntity<?> AjouterResponsableEntreprise (
-         @RequestPart("data") ResponsableEntrepriseRequest dto, // Utilise un DTO comme pour Employer
+         @RequestPart("data") ResponsableEntrepriseRequest dto, // Le champ "data" contiendra les données textuelles (nom, email, etc.)
+
          @RequestPart(required = false) MultipartFile profilepicture,
          @RequestPart(required = false) MultipartFile companylogo,
          @RequestPart(required = false) MultipartFile coverphoto
@@ -107,7 +108,7 @@ public class ResponsableEntrepriseRestController {
      responsableEntreprise.setFblink(dto.getFblink());
      responsableEntreprise.setLinkedinlink(dto.getLinkedinlink());
      responsableEntreprise.setGithublink(dto.getGithublink());
-     // TODO: Ajoute ici les autres champs (telephone, adresse, etc.) comme tu l'as fait pour Employer
+
 
      // 3. Sauvegarde des images avec ton FileStorageService
      // J'ai mis "entreprise" comme nom de dossier
@@ -226,6 +227,29 @@ public class ResponsableEntrepriseRestController {
    }
 
 
+   @PatchMapping("/{id}/visibility")
+   public ResponseEntity<?> updateResponsableEntrepriseVisibility(
+           @PathVariable("id") Long id,
+           @RequestBody Map<String, Boolean> payload
+   ) {
+       Optional<ResponsableEntreprise> optionalResponsableEntreprise = responsableEntrepriseRepository.findById(id);
+       if (optionalResponsableEntreprise.isEmpty()) {
+           return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                   .body(Map.of("message", "ResponsableEntreprise not found"));
+       }
+
+       Boolean isPublic = payload.get("isPublic");
+       if (isPublic == null) {
+           return ResponseEntity.badRequest()
+                   .body(Map.of("message", "isPublic is required"));
+       }
+
+       ResponsableEntreprise responsableEntreprise = optionalResponsableEntreprise.get();
+       responsableEntreprise.setIsPublic(isPublic);
+
+       return ResponseEntity.ok(responsableEntrepriseRepository.save(responsableEntreprise));
+   }
+
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> loginResponsableEntreprise
             (@RequestBody ResponsableEntreprise responsableEntreprise) {
@@ -238,6 +262,7 @@ public class ResponsableEntrepriseRestController {
             response.put("message", "ResponsableEntreprise not found!");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } else {
+            // 2. Comparer le mot de passe saisi avec celui (haché) en base de données
             boolean compare = this.bCryptPasswordEncoder.matches(responsableEntreprise.getPwd(), userFromDB.getPwd());
             System.out.println("compare" + compare);
             if (!compare) {
@@ -260,7 +285,7 @@ public class ResponsableEntrepriseRestController {
 
         }
     }
-
+// Endpoint pour modifier l'état d'un responsable entreprise (bloqué/accepté) et envoyer un email de notification
     @PutMapping(value = "/updateetat/{id}")
     public ResponseEntity<Map<String, Object>> modifieretatRespoEntreprise(@RequestBody ResponsableEntreprise responsableEntreprise, @PathVariable("id") Long id) {
         ResponsableEntreprise newResponsableEntreprise = null;

@@ -16,6 +16,7 @@ public class EmployerServiceImpl implements EmployerService{
 
     @Override
     public Employer AjouterEmployer(Employer employer) {
+
         return employerRepository.save(employer);
     }
 
@@ -38,7 +39,9 @@ public class EmployerServiceImpl implements EmployerService{
     public Optional<Employer> AfficherEmployerById(Long id) {
         return employerRepository.findById(id);
     }
+
     @Override
+
     public List<Employer> getEmployersByEntreprise(Long id) {
         // Houni n'kallmou findByResponsableEntrepriseId elli zdneha fil Repo
         return employerRepository.findByResponsableEntrepriseId(id);

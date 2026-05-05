@@ -14,6 +14,7 @@ export class ListRentrepriseComponent {
 listeREntreprise: REntreprise[] = [];
 filteredREntreprise: REntreprise[] = [];
 searchTerm: string = '';
+P: number = 1;
   
   constructor(private service: CrudService, private router: Router) {}
 ngOnInit(): void {

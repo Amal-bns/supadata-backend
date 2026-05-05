@@ -46,7 +46,7 @@
                                  </tr>
                               </thead>
                               <tbody>
-                                 <tr *ngFor="let particulier of listeParticulier">
+                                 <tr *ngFor="let particulier of listeParticulier | paginate: { itemsPerPage: 4, currentPage: P }">
                                     
                                     <td>{{particulier.id}}</td>
                                     <td>{{particulier.nom}}</td>
@@ -62,6 +62,8 @@
                                  </tr>
                                  </tbody>
                            </table>
+                                 <pagination-controls style="text-align: right;" (pageChange)="P = $event"></pagination-controls>
+
                         </div>
                      </div>
                   </div> 

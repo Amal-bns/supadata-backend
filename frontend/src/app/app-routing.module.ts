@@ -17,6 +17,8 @@ import { EditCardComponent } from './edit-card/edit-card.component';
 import { DashbordEmployerComponent } from './dashbord-employer/dashbord-employer.component';
 import { DashbordParticulierComponent } from './dashbord-particulier/dashbord-particulier.component';
 import { ChangePasswordComponent } from './change-password/change-password.component';
+import { ChatComponent } from './chat/chat.component';
+import { ExplorerCardsComponent } from './explorer-cards/explorer-cards.component';
 
 
 
@@ -31,13 +33,16 @@ const routes: Routes = [
   {path:'register-employer',component:RegisterEmployerComponent},
   {path:'register-entreprise',component:RegisterEntrepriseComponent},
   {path:'fichiercsv',component:FichierCsvComponent , canActivate:[AuthGuard]},
+  {path:'share/:type/:id',component:CardComponent},
   {path:'card',component:CardComponent, canActivate:[AuthGuard]},
   {path:'choix',component:ChoixComponent},
   {path:'editcard',component:EditCardComponent , canActivate:[AuthGuard]},
   {path:'interfaceemployer',component:DashbordEmployerComponent , canActivate:[AuthGuard]},
   {path:'interfaceparticulier',component:DashbordParticulierComponent , canActivate:[AuthGuard]},
-  {path:'change-password',component:ChangePasswordComponent}
-
+  {path:'change-password',component:ChangePasswordComponent},
+  { path: 'chat', component: ChatComponent },
+  { path: 'explorer-cards', component: ExplorerCardsComponent },
+  { path: 'profile/:id', component: CardComponent }
 
 
 ];

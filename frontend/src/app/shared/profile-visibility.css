@@ -1,0 +1,102 @@
+.visibility-menu {
+  min-width: 0;
+  width: 100%;
+  padding: 14px 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.visibility-menu__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.visibility-menu__title {
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.visibility-menu__text {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.visibility-menu__status {
+  display: inline-block;
+  margin-top: 10px;
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.visibility-switch {
+  position: relative;
+  display: inline-flex;
+  width: 58px;
+  height: 32px;
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+
+.visibility-switch input {
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+
+.visibility-switch__slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.2s ease;
+}
+
+.visibility-switch__slider::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+  transition: transform 0.2s ease;
+}
+
+.visibility-switch input:checked + .visibility-switch__slider {
+  background: #0f766e;
+}
+
+.visibility-switch input:checked + .visibility-switch__slider::before {
+  transform: translateX(26px);
+}
+
+.visibility-switch.is-disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+@media (max-width: 767.98px) {
+  .visibility-menu {
+    padding: 12px 14px;
+  }
+
+  .visibility-menu__head {
+    gap: 12px;
+  }
+
+  .visibility-menu__title {
+    font-size: 0.98rem;
+  }
+
+  .visibility-menu__text {
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+}

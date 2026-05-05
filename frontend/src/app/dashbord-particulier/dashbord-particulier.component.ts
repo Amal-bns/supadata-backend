@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, HostListener, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Particulier } from '../Entities/Particulier.Entities';
@@ -10,11 +10,13 @@ import { CrudService } from '../service/crud.service';
   templateUrl: './dashbord-particulier.component.html',
   styleUrls: ['./dashbord-particulier.component.css']
 })
-export class DashbordParticulierComponent {
+export class DashbordParticulierComponent implements OnInit {
   particulierForm!: FormGroup;
-  previewData: any[] = [];
   userDetailsParticulier: any;
   isEditing = false;
+  isSidebarOpen = false;
+  isProfileMenuOpen = false;
+  isSavingVisibility = false;
   readonly placeholders = {
     avatar: '/assets/img/slider/avatar.jpg'
   };
@@ -24,97 +26,188 @@ export class DashbordParticulierComponent {
     private service: CrudService,
     private router: Router
   ) {
+    // Récupération initiale des données stockées
     this.userDetailsParticulier = this.service.userDetailsParticulier() ?? {};
   }
 
   ngOnInit(): void {
+    // 1. Initialisation du formulaire avec les validateurs stricts
     this.particulierForm = this.fb.group({
-      nom: ['', Validators.required],
-      prenom: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      pwd: ['', [Validators.required, Validators.minLength(3)]],
-      telephone: ['', Validators.required],
-      adresse: ['']
+      nom: new FormControl('', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.pattern("^[a-zA-ZÀ-ÿ\\s'-]+$")
+      ]),
+      prenom: new FormControl('', [
+        Validators.required,
+        Validators.minLength(3),
+        Validators.pattern("^[a-zA-ZÀ-ÿ\\s'-]+$")
+      ]),
+      email: new FormControl('', [
+        Validators.required,
+        Validators.pattern('^[a-zA-Z0-9._%+-]+@gmail\\.com$')
+      ]),
+      pwd: new FormControl('', [
+        Validators.minLength(3),
+        Validators.pattern('^[a-zA-Z0-9]+$')
+      ]),
+      telephone: new FormControl('', [
+        Validators.required,
+        Validators.pattern('^[0-9]+$')
+      ]),
+      adresse: new FormControl('', [
+        Validators.required,
+        Validators.pattern('^[a-zA-Z0-9À-ÿ\\s,.-]+$')
+      ]),
+      isPublic: new FormControl(false)
     });
 
-    if (this.userDetailsParticulier) {
-      this.particulierForm.patchValue({
-        nom: this.userDetailsParticulier.nom,
-        prenom: this.userDetailsParticulier.prenom,
-        email: this.userDetailsParticulier.email,
-        telephone: this.userDetailsParticulier.telephone,
-        adresse: this.userDetailsParticulier.adresse
-      });
+    // 2. Charger les données fraîches depuis le backend dès le début
+    this.loadLatestParticulierData();
+  }
+
+  // --- Getters pour le template HTML ---
+  get nom() { return this.particulierForm.get('nom'); }
+  get prenom() { return this.particulierForm.get('prenom'); }
+  get email() { return this.particulierForm.get('email'); }
+  get pwd() { return this.particulierForm.get('pwd'); }
+  get telephone() { return this.particulierForm.get('telephone'); }
+  get adresse() { return this.particulierForm.get('adresse'); }
+  get isPublic() { return this.particulierForm.get('isPublic'); }
+
+  getErrorMessage(control: any, fieldName: string): string {
+    if (control?.hasError('required')) return `Le champ ${fieldName} est obligatoire`;
+    if (control?.hasError('minlength')) return `Minimum ${control.errors.minlength.requiredLength} caractères`;
+    if (control?.hasError('pattern')) {
+      if (fieldName === 'email') return 'L\'email doit être un @gmail.com';
+      if (fieldName === 'telephone') return 'Uniquement des chiffres';
+      return 'Format invalide';
+    }
+    return '';
+  }
+
+  // --- Logique de chargement et patch ---
+  patchParticulierForm(particulier: any): void {
+    if (!particulier) return;
+    this.particulierForm.patchValue({
+      nom: particulier.nom ?? '',
+      prenom: particulier.prenom ?? '',
+      email: particulier.email ?? '',
+      pwd: '', // On ne patch jamais le mot de passe pour la sécurité
+      telephone: particulier.telephone ?? '',
+      adresse: particulier.adresse ?? '',
+      isPublic: !!particulier.isPublic
+    });
+  }
+
+  loadLatestParticulierData(): void {
+    const id = this.userDetailsParticulier?.id;
+    if (!id) return;
+
+    this.service.findParticulierById(id).subscribe({
+      next: (particulier) => {
+        this.userDetailsParticulier = particulier;
+        this.patchParticulierForm(particulier);
+      },
+      error: (err) => console.error('Erreur lors du chargement du profil:', err)
+    });
+  }
+
+  // --- Actions UI ---
+  toggleEdit() {
+    this.isEditing = !this.isEditing;
+    if (!this.isEditing) {
+      // Si on annule, on remet les dernières données connues
+      this.patchParticulierForm(this.userDetailsParticulier);
     }
   }
 
-  toggleEdit() {
-    this.isEditing = !this.isEditing;
+  toggleSidebar() { this.isSidebarOpen = !this.isSidebarOpen; }
+  closeSidebar() { this.isSidebarOpen = false; }
+  toggleProfileMenu() { this.isProfileMenuOpen = !this.isProfileMenuOpen; }
+  closeProfileMenu() { this.isProfileMenuOpen = false; }
 
-    if (!this.isEditing) {
-      this.particulierForm.patchValue({
-        nom: this.userDetailsParticulier?.nom ?? '',
-        prenom: this.userDetailsParticulier?.prenom ?? '',
-        email: this.userDetailsParticulier?.email ?? '',
-        pwd: '',
-        telephone: this.userDetailsParticulier?.telephone ?? '',
-        adresse: this.userDetailsParticulier?.adresse ?? ''
-      });
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.topbar__actions .dropdown')) {
+      this.closeProfileMenu();
     }
+  }
+
+  // --- Logique de modification (La partie corrigée) ---
+
+  onVisibilityChange(event: Event): void {
+    const id = this.userDetailsParticulier?.id;
+    const isPublic = !!(event.target as HTMLInputElement | null)?.checked;
+
+    if (!id) return;
+
+    this.isSavingVisibility = true;
+    this.service.updateParticulierVisibility(id, isPublic).subscribe({
+      next: (updatedUser) => {
+        this.userDetailsParticulier.isPublic = updatedUser.isPublic;
+        this.isSavingVisibility = false;
+      },
+      error: () => {
+        this.isSavingVisibility = false;
+        this.isPublic?.setValue(!isPublic); // On remet l'ancienne valeur en cas d'échec
+        Swal.fire({ icon: 'error', title: 'Erreur', text: 'Impossible de changer la visibilité' });
+      }
+    });
   }
 
   updateProfile() {
     if (this.particulierForm.invalid) {
-      Swal.fire({
-        icon: 'error',
-        title: 'Formulaire invalide',
-        text: 'Veuillez remplir tous les champs obligatoires'
+      let errorMessages: string[] = [];
+      Object.keys(this.particulierForm.controls).forEach(key => {
+        const control = this.particulierForm.get(key);
+        if (control?.invalid && key !== 'pwd') { // On ignore pwd s'il est vide lors du check
+           errorMessages.push(this.getErrorMessage(control, key));
+        }
       });
-      return;
+      if (errorMessages.length > 0) {
+        Swal.fire({ icon: 'error', title: 'Champs invalides', html: errorMessages.join('<br>') });
+        return;
+      }
     }
 
-    const v = this.particulierForm.value;
+    const data = this.particulierForm.value;
     const id = this.userDetailsParticulier?.id;
 
-    const data: Particulier = {
-      nom: v.nom,
-      prenom: v.prenom,
-      email: v.email,
-      pwd: v.pwd,
-      telephone: v.telephone,
-      adresse: v.adresse
-    };
+    // Construction de l'objet via le constructeur (comme dans l'Admin)
+    // IMPORTANT: On passe bien l'ID en premier paramètre
+    const particulierUpdate = new Particulier(
+      id,
+      data.nom,
+      data.prenom,
+      data.email,
+      data.pwd || this.userDetailsParticulier.pwd, // On garde l'ancien mdp si le champ est vide
+      data.telephone,
+      data.adresse,
+      data.isPublic
+    );
 
-    this.service.updateParticulier(id, data).subscribe({
+    this.service.updateParticulier(id, particulierUpdate).subscribe({
       next: (res: any) => {
-        this.userDetailsParticulier = res?.user || { ...this.userDetailsParticulier, ...data };
+        // On fusionne les résultats
+        this.userDetailsParticulier = { ...this.userDetailsParticulier, ...data };
 
         Swal.fire({
           icon: 'success',
-          title: 'Profil mis à jour',
-          text: 'Vos modifications ont été enregistrées',
+          title: 'Profil mis à jour 🎉',
+          text: 'Vos modifications ont été enregistrées avec succès',
           timer: 2000,
-          showConfirmButton: false,
-          timerProgressBar: true,
-          didClose: () => {
-            this.router.navigate(['/interfaceparticulier']).then(() => window.location.reload());
-          }
+          showConfirmButton: false
+        }).then(() => {
+          this.isEditing = false;
+          // Optionnel: Recharger les données pour être sûr
+          this.loadLatestParticulierData();
         });
       },
       error: (err) => {
-        if (err.status === 409) {
-          Swal.fire({
-            icon: 'warning',
-            title: 'Email déjà utilisé',
-            text: 'Veuillez utiliser un autre email'
-          });
-        } else {
-          Swal.fire({
-            icon: 'error',
-            title: 'Erreur serveur',
-            text: 'Une erreur est survenue'
-          });
-        }
+        const msg = err.status === 409 ? 'Email déjà utilisé' : 'Erreur lors de la modification';
+        Swal.fire({ icon: 'error', title: 'Erreur', text: msg });
       }
     });
   }
@@ -127,8 +220,8 @@ export class DashbordParticulierComponent {
 
   logout() {
     localStorage.clear();
-    this.router.navigate(['/']).then(() => {
-      window.location.reload();
-    });
+    this.closeSidebar();
+    this.closeProfileMenu();
+    this.router.navigate(['/']).then(() => window.location.reload());
   }
 }

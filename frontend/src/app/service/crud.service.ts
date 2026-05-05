@@ -5,6 +5,7 @@ import { Employer } from '../Entities/Employer.Entities';
 import { Particulier } from '../Entities/Particulier.Entities';
 import { REntreprise } from '../Entities/REntreprise.Entities';
 import { Contact } from '../Entities/Contact.Entities';
+import { PublicUserCard } from '../Entities/PublicUserCard.Entities';
 import { JwtHelperService } from '@auth0/angular-jwt';
 
 @Injectable({
@@ -40,9 +41,13 @@ helper=new JwtHelperService();
     // Backend may return empty/plain-text body; avoid JSON parse errors that trigger HttpErrorResponse
     return this.http.post(this.apiUrl + "/particulier", particulier, { responseType: 'text' as 'json' });
   }
-  addContact(contact: Contact) {
+addContact(contact: Contact) {
     // Backend may return empty/plain-text body; avoid JSON parse errors that trigger HttpErrorResponse
     return this.http.post(this.apiUrl + "/contact", contact, { responseType: 'text' as 'json' });
+  }
+
+  sendCardContactEmail(payload: any) {
+    return this.http.post<any>(this.apiUrl + "/contact/share-card", payload);
   }
 
   
@@ -207,6 +212,39 @@ updateUser(user: any) {
   // Récupérer un employeur par ID
 getEmployerById(id: any) {
   return this.http.get(`${this.apiUrl}/employer/${id}`);
+}
+
+updateEmployerVisibility(id: number, isPublic: boolean): Observable<any> {
+  // Endpoint dedie pour eviter de renvoyer tout le formulaire profil.
+  return this.http.patch(`${this.apiUrl}/employer/${id}/visibility`, { isPublic });
+}
+
+updateParticulierVisibility(id: number, isPublic: boolean): Observable<any> {
+  // Mise a jour instantanee du statut public du particulier.
+  return this.http.patch(`${this.apiUrl}/particulier/${id}/visibility`, { isPublic });
+}
+
+updateRentrepriseVisibility(id: number, isPublic: boolean): Observable<any> {
+  // Meme logique pour le responsable entreprise.
+  return this.http.patch(`${this.apiUrl}/rentreprise/${id}/visibility`, { isPublic });
+}
+
+getPublicUsers(role?: string): Observable<PublicUserCard[]> {
+  let params = new HttpParams();
+  if (role) {
+    params = params.set('role', role);
+  }
+
+  return this.http.get<PublicUserCard[]>(`${this.apiUrl}/users/public`, { params });
+}
+
+searchPublicUsers(keyword: string, role?: string): Observable<PublicUserCard[]> {
+  let params = new HttpParams().set('keyword', keyword);
+  if (role) {
+    params = params.set('role', role);
+  }
+
+  return this.http.get<PublicUserCard[]>(`${this.apiUrl}/users/search`, { params });
 }
 
 }

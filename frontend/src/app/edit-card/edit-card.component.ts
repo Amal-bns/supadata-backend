@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { CrudService } from '../service/crud.service';
 import Swal from 'sweetalert2';
+import { ProfileUiService } from '../service/profile-ui.service';
 
 @Component({
   selector: 'app-edit-card',
@@ -10,9 +11,9 @@ import Swal from 'sweetalert2';
   styleUrls: ['./edit-card.component.css']
 })
 export class EditCardComponent implements OnInit {
-   private readonly uploadsBaseUrl = 'http://localhost:8081/api/uploads/';
    entrepriseForm!: FormGroup;
    userDetailsEntreprise: any;
+   isProfileMenuOpen = false;
 
   // Fichiers pour les images
   profilepictureFile: File | null = null;
@@ -29,12 +30,13 @@ export class EditCardComponent implements OnInit {
     private fb: FormBuilder, 
     private service: CrudService,
     private router: Router,
-    private route: ActivatedRoute
+    private profileUi: ProfileUiService
   ) { 
     this.userDetailsEntreprise = this.service.userDetailsEntreprise() ?? {};
   }
 
   ngOnInit(): void {
+    // Le formulaire regroupe uniquement les champs d'edition du responsable entreprise.
     this.entrepriseForm = this.fb.group({
       profilepicture: [''],     
       companylogo: [''],    
@@ -44,7 +46,7 @@ export class EditCardComponent implements OnInit {
       departement: ['', Validators.required],
       companyname: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      pwd: ['', [Validators.required, Validators.minLength(3)]],
+      pwd: ['', [Validators.minLength(3)]],
       telephone:  ['', Validators.required],
       urlcompany: [''],
       adresse:[''],
@@ -77,6 +79,7 @@ export class EditCardComponent implements OnInit {
   }
 
   loadLatestEntrepriseData(): void {
+    // Recharge les informations les plus recentes pour eviter un aperçu stale apres mise a jour.
     const id = this.userDetailsEntreprise?.id;
     if (!id) return;
 
@@ -108,9 +111,28 @@ export class EditCardComponent implements OnInit {
   onFileSelected(event: any, type: string) {
     const file = event.target.files[0];
     if (file) {
+      // Chaque input met a jour uniquement le media correspondant.
       if (type === 'profilepicture') this.profilepictureFile = file;
       if (type === 'companylogo') this.companylogoFile = file;
       if (type === 'coverphoto') this.coverphotoFile = file;
+    }
+  }
+
+  // Le menu profil est gere par Angular pour eviter la dependance au JS Bootstrap.
+  toggleProfileMenu(): void {
+    this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  closeProfileMenu(): void {
+    this.isProfileMenuOpen = false;
+  }
+
+  // Un clic en dehors du menu le referme automatiquement.
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.topbar__actions .dropdown')) {
+      this.closeProfileMenu();
     }
   }
 
@@ -132,6 +154,7 @@ export class EditCardComponent implements OnInit {
     const v = this.entrepriseForm.value;
     const id = this.userDetailsEntreprise?.id; 
     
+    // Ce bloc represente uniquement les champs texte que le backend deserialize.
     const data = {
       nom: v.nom,
       email: v.email,
@@ -189,6 +212,7 @@ export class EditCardComponent implements OnInit {
     });
   }
 
+  // Alimente l'aperçu avec les variables de theme choisies par l'utilisateur.
   cardCssVars(userDetails: any): Record<string, string> {
     const color = userDetails?.primaryColor || userDetails?.themeColor || userDetails?.color || userDetails?.couleur || '#5b8cff';
     const font = userDetails?.fontFamily || userDetails?.font || 'system-ui, sans-serif';
@@ -199,25 +223,20 @@ export class EditCardComponent implements OnInit {
   }
 
   getUploadUrl(value: any, fallback: string): string {
-    if (!value || typeof value !== 'string') return fallback;
-    if (/^https?:\/\//i.test(value)) return value;
-    return `${this.uploadsBaseUrl}${value}`;
+    return this.profileUi.getUploadUrl(value, fallback);
   }
 
   formatUrl(value: any): string | null {
-    if (!value) return null;
-    let v = value.trim();
-    if (!/^https?:\/\//i.test(v)) v = 'https://' + v;
-    return v;
+    return this.profileUi.formatUrl(value);
   }
 
   onImgError(event: any, fallback: string): void {
-    event.target.src = fallback;
+    this.profileUi.onImgError(event, fallback);
   }
 
   logout(){
-    console.log("logout");
     localStorage.clear()
+    this.closeProfileMenu();
     this.router.navigate(['/']).then(() => {
       window.location.reload()
     })

@@ -31,6 +31,7 @@
         <li><a routerLink="/about" (click)="closeMobileMenu()">À propos</a></li>
         <li><a href="#BusinessesTeams" (click)="scrollTo('BusinessesTeams', $event)">Pour les entreprises &amp; équipes</a></li>
         <li><a href="#Solutions" (click)="scrollTo('Solutions', $event)">Solutions</a></li>
+        <li><a routerLink="/explorer-cards" (click)="closeMobileMenu()">Explorer Cards</a></li>
         <li><a routerLink="/contact" (click)="closeMobileMenu()">Contact</a></li>
         <li *ngIf="!IsEntrepriseIn && !IsEmployerIn && !IsParticulierIn">
           <a routerLink="/choix" (click)="closeMobileMenu()">
@@ -66,6 +67,7 @@
           <li [class.current]="activeSection === 'Solutions'">
             <a href="#Solutions" (click)="scrollTo('Solutions', $event)">Solutions</a>
           </li>
+          <li><a routerLink="/explorer-cards">Explorer Cards</a></li>
           <li><a routerLink="/contact">Contact</a></li>
           <li class="login_margin login_dropdown" *ngIf="!IsEntrepriseIn && !IsEmployerIn && !IsParticulierIn">
             <a routerLink="/choix" class="login_trigger">

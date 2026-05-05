@@ -14,6 +14,7 @@ export class ListEmployerComponent {
 listeEmployer: Employer[] = [];
 filteredEmployer: Employer[] = [];
 searchTerm: string = '';
+P: number = 1;
   
   constructor(private service: CrudService, private router: Router) {}
 ngOnInit(): void {

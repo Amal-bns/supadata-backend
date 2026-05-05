@@ -5,6 +5,11 @@
 	<meta charset="utf-8">
 	<title></title>
 	
+  <meta property="og:title" content="Profil de l'utilisateur" />
+  <meta property="og:description" content="Découvrez les détails de ce profil sur SUPADATA" />
+  <meta property="og:image" content="https://tonsite.com/assets/logo.png" />
+  <meta property="og:url" content="https://tonsite.com/profile" />
+
 </head>
 <header>
   <nav id="sidebarMenu" class="sidebar collapse d-lg-block">
@@ -37,12 +42,12 @@
       </a>
     </div>
       <div class="topbar__actions">
-        <a class="btn btn-outline-secondary topbar__btn d-inline-flex align-items-center" [routerLink]="backRoute">
+        <a *ngIf="!isPublicView" class="btn btn-outline-secondary topbar__btn d-inline-flex align-items-center" [routerLink]="backRoute">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <span class="d-none d-sm-inline ms-1">Retourner</span>
         </a>
 
-        <div class="dropdown">
+        <div class="dropdown" *ngIf="!isPublicView">
           <button
             class="btn topbar__profile dropdown-toggle"
             type="button"
@@ -77,8 +82,9 @@
 <body class="main">
 <div class="rbk-page" *ngIf="u" [ngStyle]="cardCssVars(u)">
   <div class="container bizcard-container">
-    <article class="vcard" role="region" aria-label="Digital business card">
-      <header class="vcard-cover">
+    <div class="vcard-stage">
+      <article class="vcard" role="region" aria-label="Digital business card">
+        <header class="vcard-cover">
         <img
           class="vcard-cover__img vcard-cover__img--blur"
           [src]="getUploadUrl(u.coverphoto, placeholders.cover)"
@@ -105,8 +111,8 @@
         />
       </header>
 
-      <div class="vcard-body">
-        <div class="vcard-header">
+        <div class="vcard-body">
+          <div class="vcard-header">
           <div class="vcard-avatarWrap" aria-hidden="true">
             <img
               class="vcard-avatar"
@@ -121,11 +127,13 @@
             <h1 class="vcard-name">{{ u.nom }} {{ u.prenom }}</h1>
             <p class="vcard-title" *ngIf="u.jobtitle">{{ u.jobtitle }}</p>
           </div>
-        </div>
-        <div class="d-flex justify-content-center my-3">
-          <qrcode [qrdata]="qrData" [width]="140" [errorCorrectionLevel]="'M'"></qrcode>
-        </div>
-        <div class="vcard-actions" aria-label="Quick actions">
+          </div>
+
+          <div class="d-flex justify-content-center my-3">
+            <qrcode [qrdata]="qrData" [width]="140" [errorCorrectionLevel]="'M'"></qrcode>
+          </div>
+
+          <div class="vcard-actions" aria-label="Quick actions">
           <a class="vbtn vbtn--primary" *ngIf="u.telephone" [href]="'tel:' + (u.telephone || '')" aria-label="Call">
             <i class="fa-solid fa-phone"></i>
             Call
@@ -158,9 +166,9 @@
             <i class="fa-solid fa-globe"></i>
             Website
           </a>
-        </div>
+          </div>
 
-        <section class="vcard-section" aria-label="Coordonn&eacute;es">
+          <section class="vcard-section" aria-label="Coordonn&eacute;es">
           <h2 class="vcard-section__title">Coordonn&eacute;es</h2>
 
           <div class="vinfo">
@@ -203,9 +211,9 @@
               </ng-template>
             </ng-container>
           </div>
-        </section>
+          </section>
 
-        <section
+          <section
           class="vcard-section"
           
           aria-label="Social links"
@@ -255,60 +263,106 @@
               </span>
             </a>
           </div>
-        </section>
-      </div>
-    </article>
-  </div>
-
-  <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog" style="z-index: 99999">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="exampleModalLabel">Email 's details to yourself</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </section>
         </div>
-        <form action="/send-email" method="POST">
-          <div class="modal-body">
-            <div class="mb-3">
-              <input
-                type="text"
-                class="rbk_control_modal"
-                id="recipient-name"
-                name="email"
-                placeholder="Your Email address:"
-              />
+      </article>
 
-              <input type="hidden" name="url" value="" />
-              <input type="hidden" name="name" value="" />
-              <input type="hidden" name="id" value="" />
-              <input type="hidden" name="email2" value="" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">
-              <i class="fa-solid fa-xmark"></i> Close
-            </button>
-            <button type="submit" class="btn btn-primary">
-              <i class="fa-solid fa-paper-plane"></i> Send
-            </button>
-          </div>
-        </form>
-        <div class="container">
-          <div class="spaceQrCode">
-            <div class="row">
-              <div class="col-md-6">
-                <p class="scanCssTitle">Scan business card</p>
-                <p class="scanCssSousTitle">QR code</p>
-              </div>
-              <div class="col-md-6">
-                <span class="qrCodeCss"></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <aside class="vcard-shareRail" *ngIf="!isPublicView" aria-label="Actions de partage">
+        <span class="vcard-shareRail__eyebrow">Partager</span>
+
+        <button type="button" class="vshare-btn vshare-btn--facebook" (click)="shareOnFacebook()">
+          <span class="vshare-btn__icon"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></span>
+          <span class="vshare-btn__text">Facebook</span>
+        </button>
+
+        <button type="button" class="vshare-btn vshare-btn--linkedin" (click)="shareOnLinkedIn()">
+          <span class="vshare-btn__icon"><i class="fa-brands fa-linkedin-in" aria-hidden="true"></i></span>
+          <span class="vshare-btn__text">LinkedIn</span>
+        </button>
+
+        <button type="button" class="vshare-btn vshare-btn--email" (click)="shareViaEmail()">
+          <span class="vshare-btn__icon"><i class="fa-solid fa-envelope" aria-hidden="true"></i></span>
+          <span class="vshare-btn__text">Email</span>
+        </button>
+
+        <button type="button" class="vshare-btn vshare-btn--download" (click)="downloadCard()">
+          <span class="vshare-btn__icon"><i class="fa-solid fa-download" aria-hidden="true"></i></span>
+          <span class="vshare-btn__text">T&eacute;l&eacute;charger</span>
+        </button>
+
+        <button type="button" class="vshare-btn vshare-btn--copy" [class.vshare-btn--copied]="copyLinkLabel === 'Lien copie'" (click)="copyShareLink()">
+          <span class="vshare-btn__icon"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+          <span class="vshare-btn__text">{{ copyLinkLabel }}</span>
+        </button>
+      </aside>
     </div>
   </div>
+
+ <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal-dialog" style="z-index: 99999">
+    <div class="modal-content">
+      
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLabel">Recevoir ce contact par email</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" (click)="resetContactEmailForm()"></button>
+      </div>
+
+      <form (ngSubmit)="sendCardContactEmail()" #cardContactForm="ngForm" novalidate>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="visitor-email" class="col-form-label">Votre adresse email</label>
+            <input
+              id="visitor-email"
+              name="visitorEmail"
+              type="email"
+              class="form-control"
+              [(ngModel)]="visitorEmail"
+              required
+              email
+              [disabled]="contactEmailSending"
+              placeholder="exemple@email.com"
+            />
+            <div class="form-text">
+              Les informations de cette carte seront envoy&eacute;es a cette adresse.
+            </div>
+            <div class="alert alert-success mt-3 mb-0" *ngIf="contactEmailSuccess">
+              {{ contactEmailSuccess }}
+            </div>
+            <div class="alert alert-danger mt-3 mb-0" *ngIf="contactEmailError">
+              {{ contactEmailError }}
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" (click)="resetContactEmailForm()">
+            <i class="fa-solid fa-xmark"></i> Fermer
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="contactEmailSending || cardContactForm.invalid">
+            <span *ngIf="contactEmailSending" class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            <i *ngIf="!contactEmailSending" class="fa-solid fa-paper-plane"></i>
+            {{ contactEmailSending ? 'Envoi...' : 'Envoyer' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="container pb-3">
+        <div class="spaceQrCode" style="border: 1px solid #eee; padding: 10px; border-radius: 8px;">
+          <div class="row align-items-center">
+            <div class="col-md-6">
+              <p class="scanCssTitle" style="margin:0; font-weight:bold;">Scan business card</p>
+              <p class="scanCssSousTitle" style="margin:0; color: gray;">QR code</p>
+            </div>
+            <div class="col-md-6 text-center">
+              <span class="qrCodeCss"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 </div>
 </body>
 <app-footer></app-footer>

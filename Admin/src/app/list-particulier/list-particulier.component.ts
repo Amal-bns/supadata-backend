@@ -11,6 +11,7 @@ import { CrudService } from '../service/crud.service';
 })
 export class ListParticulierComponent {
 listeParticulier: Particulier[] = [];
+P: number = 1;
   
   constructor(private service: CrudService, private router: Router) {}
  ngOnInit(): void {

@@ -33,12 +33,7 @@ public class ParticulierRestController {
 
     ResponseEntity<?> AjouterParticulier (@RequestBody Particulier particulier){
 
-
-
         return particulierService.AjouterParticulier(particulier);
-
-
-
     }
 
 
@@ -61,12 +56,49 @@ public class ParticulierRestController {
     }
 
     @RequestMapping(value = "/{id}" ,method = RequestMethod.PUT)
-    public Particulier ModifierParticulier(@PathVariable("id")Long id, @RequestBody Particulier particulier){
-        particulier.setPwd(this.bCryptPasswordEncoder.encode(particulier.getPwd()));
-        Particulier savedUser = particulierRepository.save(particulier);
+    public ResponseEntity<?> ModifierParticulier(@PathVariable("id")Long id, @RequestBody Particulier particulier){
+        Optional<Particulier> optionalParticulier = particulierRepository.findById(id);
+        if (optionalParticulier.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Particulier not found"));
+        }
 
-        Particulier newParticulier = particulierService.Modifier(particulier);
-        return newParticulier;
+        Particulier existingParticulier = optionalParticulier.get();
+        existingParticulier.setNom(particulier.getNom());
+        existingParticulier.setPrenom(particulier.getPrenom());
+        existingParticulier.setEmail(particulier.getEmail());
+        existingParticulier.setTelephone(particulier.getTelephone());
+        existingParticulier.setAdresse(particulier.getAdresse());
+        existingParticulier.setIsPublic(particulier.getIsPublic());
+
+        if (particulier.getPwd() != null && !particulier.getPwd().isBlank()) {
+            existingParticulier.setPwd(this.bCryptPasswordEncoder.encode(particulier.getPwd()));
+        }
+
+        return ResponseEntity.ok(particulierRepository.save(existingParticulier));
+    }
+
+    @PatchMapping("/{id}/visibility")
+    public ResponseEntity<?> updateParticulierVisibility(
+            @PathVariable("id") Long id,
+            @RequestBody Map<String, Boolean> payload
+    ) {
+        Optional<Particulier> optionalParticulier = particulierRepository.findById(id);
+        if (optionalParticulier.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Particulier not found"));
+        }
+
+        Boolean isPublic = payload.get("isPublic");
+        if (isPublic == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "isPublic is required"));
+        }
+
+        Particulier particulier = optionalParticulier.get();
+        particulier.setIsPublic(isPublic);
+
+        return ResponseEntity.ok(particulierRepository.save(particulier));
     }
 
 

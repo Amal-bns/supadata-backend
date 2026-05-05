@@ -150,9 +150,16 @@
                                    <label>Theme color</label>
                                    <input formControlName="color" type="color" class="form-control">
                                  </div>
-                                 <div class="col-md-6 mb-3">
-                                 <label>Font family</label>
-                                 <input formControlName="police" type="text" class="form-control">
+                                <div class="col-md-6 mb-3">
+                                
+                                   <label class="form-label">Police de caractère (Font)</label>
+                  <select formControlName="police" class="form-select">
+                    <option value="">Sélectionner une police par défaut</option>
+                    <option value="Arial">Arial</option>
+                    <option value="Roboto">Roboto</option>
+                    <option value="Poppins">Poppins</option>
+                    <option value="Times New Roman">Times New Roman</option>
+                  </select>
                                  </div>
                               <div class="checkbox">
                                  <label><input class="mr-2" type="checkbox">Enable Two-Factor-Authentication</label>

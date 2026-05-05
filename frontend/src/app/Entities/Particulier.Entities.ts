@@ -6,6 +6,7 @@ export class Particulier {
         public email?:  string,
         public pwd?:    string,
         public telephone?:    number,
-        public adresse?:string
+        public adresse?:string,
+        public isPublic?: boolean | null
     ) {}
 }

@@ -18,8 +18,7 @@ export class AjouterRentrepriseComponent {
    companylogoFile: File | null = null;
    coverphotoFile: File | null = null;
  
-   
- 
+  
    constructor(
      private fb: FormBuilder,
      private service: CrudService,
@@ -32,7 +31,6 @@ export class AjouterRentrepriseComponent {
        companylogo: [''],    
        coverphoto: [''],   
        nom: ['', Validators.required],
-       
        jobtitle: ['', Validators.required],
        departement: ['', Validators.required],
        companyname: ['', Validators.required],
@@ -49,7 +47,7 @@ export class AjouterRentrepriseComponent {
      });
    }
  
-   
+    
    onFileSelected(event: any, type: string) {
      const file = event.target.files[0];
      if (!file) return;
@@ -60,6 +58,22 @@ export class AjouterRentrepriseComponent {
    }
  
    addNewEntreprise(event?: Event) {
+    // AJOUTE CECI POUR DEBUGGER
+  if (this.entrepriseForm.invalid) {
+    Object.keys(this.entrepriseForm.controls).forEach(key => {
+      const controlErrors = this.entrepriseForm.get(key)?.errors;
+      if (controlErrors != null) {
+        console.log('Champ invalide :', key, controlErrors);
+      }
+    });
+
+    Swal.fire({
+      icon: 'error',
+      title: 'Formulaire invalide',
+      text: 'Veuillez remplir tous les champs obligatoires'
+    });
+    return;
+  }
      // Empêcher le reload de la page
      if (event) {
        event.preventDefault();
@@ -79,7 +93,6 @@ export class AjouterRentrepriseComponent {
  
      const data = {
        nom: v.nom,
-     
        email: v.email,
        pwd: v.pwd,
        companyname: v.companyname,
@@ -102,6 +115,7 @@ export class AjouterRentrepriseComponent {
      if (this.coverphotoFile) formData.append('coverphoto', this.coverphotoFile);
  
      this.service.addRentreprise(formData).subscribe({
+
        next: () => {
          Swal.fire({
            icon: 'success',
@@ -111,7 +125,7 @@ export class AjouterRentrepriseComponent {
            showConfirmButton: false,
            timerProgressBar: true,
            didClose: () => {
-             this.router.navigate(['/']).then(()=>{window.location.reload()}); // Navigation sûre
+             this.router.navigate(['/home']).then(()=>{window.location.reload()}); // Navigation sûre
            }
          });
        },
@@ -133,3 +147,4 @@ export class AjouterRentrepriseComponent {
      });
    }
 }
+

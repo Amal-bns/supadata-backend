@@ -134,12 +134,12 @@ export class AjouterEmployerComponent {
         Swal.fire({
           icon: 'success',
           title: 'Inscription réussie 🎉',
-          text: 'Vous serez redirigé vers le login',
+          text: 'Votre compte a été créé avec succès',
           timer: 2000,
           showConfirmButton: false,
           timerProgressBar: true,
           didClose: () => {
-            this.router.navigate(['/']).then(()=>{window.location.reload()}); // Navigation sûre
+            this.router.navigate(['/home']).then(()=>{window.location.reload()}); // Navigation sûre
           }
         });
       },

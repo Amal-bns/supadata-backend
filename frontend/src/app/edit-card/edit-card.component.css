@@ -99,6 +99,7 @@
   border-bottom: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 0 12px 26px rgba(15, 23, 42, 0.06);
   z-index: 1050;
+  overflow: visible;
 }
 
 .topbar__burger {
@@ -130,6 +131,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  position: relative;
+  overflow: visible;
 }
 
 .topbar__btn i {
@@ -164,9 +167,15 @@
 }
 
 .topbar__menu {
+  min-width: 340px;
+  width: min(360px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
   border-radius: 14px;
   border: 1px solid rgba(148, 163, 184, 0.24);
   box-shadow: 0 20px 54px rgba(15, 23, 42, 0.16);
+  overflow: hidden;
+  right: 0;
+  left: auto;
 }
 
 .main {
@@ -985,6 +994,14 @@
 }
 
 @media (max-width: 767.98px) {
+  .topbar__menu {
+    min-width: 0;
+    width: min(340px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    right: 0;
+    left: auto;
+  }
+
   .topbar__titleMain {
     font-size: 14px;
   }
@@ -1021,3 +1038,4 @@
   }
 }
 
+@import '../shared/profile-visibility.css';

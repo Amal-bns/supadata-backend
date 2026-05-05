@@ -1,23 +1,18 @@
 <header>
-  <nav id="sidebarMenu" class="sidebar collapse d-lg-block">
+  <nav id="sidebarMenu" class="sidebar collapse d-lg-block" [class.show]="isSidebarOpen">
     <div class="list-group list-group-flush sidebar__nav">
-      <a routerLink="/card" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+      <a routerLink="/card" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple" (click)="closeSidebar()">
         <i class="fa-solid fa-id-card-clip" aria-hidden="true"></i>
         <span>Ma carte</span>
       </a>
 
-      <a routerLink="/contact" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple">
+      <a routerLink="/contact" routerLinkActive="active" class="list-group-item list-group-item-action py-2 ripple" (click)="closeSidebar()">
         <i class="fa-solid fa-address-book" aria-hidden="true"></i>
         <span>Contacts</span>
       </a>
     </div>
 
-    <div class="sidebar__footer">
-      <button type="button" class="btn btn-outline-danger w-100 sidebar__logout" (click)="logout()">
-        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
-        D&eacute;connexion
-      </button>
-    </div>
+  
   </nav>
 
   <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top topbar">
@@ -25,11 +20,10 @@
       <button
         class="btn topbar__burger d-lg-none"
         type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#sidebarMenu"
         aria-controls="sidebarMenu"
-        aria-expanded="false"
+        [attr.aria-expanded]="isSidebarOpen"
         aria-label="Afficher/Masquer le menu"
+        (click)="toggleSidebar()"
       >
         <i class="fa-solid fa-bars" aria-hidden="true"></i>
       </button>
@@ -50,24 +44,35 @@
           <button
             class="btn topbar__profile dropdown-toggle"
             type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
+            [attr.aria-expanded]="isProfileMenuOpen"
+            (click)="toggleProfileMenu(); $event.stopPropagation()"
           >
             <span class="topbar__name">{{ userDetailsParticulier?.nom || 'Compte' }}</span>
           </button>
 
-          <ul class="dropdown-menu dropdown-menu-end topbar__menu">
+          <ul class="dropdown-menu dropdown-menu-end topbar__menu" [class.show]="isProfileMenuOpen">
+            
+            <li><hr class="dropdown-divider" /></li>
             <li>
-              <a class="dropdown-item" routerLink="/card">
-                <i class="fa-solid fa-id-card-clip me-2" aria-hidden="true"></i>
-                Ma carte
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" [routerLink]="'/card'" [queryParams]="{ edit: 1 }">
-                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
-                Modifier la carte
-              </a>
+              <div class="dropdown-item-text visibility-menu">
+                <div class="visibility-menu__head">
+                  <div>
+                    <div class="visibility-menu__title">Rendre mon profil public</div>
+                    <p class="visibility-menu__text">
+                      En activant cette option, votre profil sera visible dans l'annuaire public. Les autres utilisateurs pourront vous trouver et consulter vos informations professionnelles.
+                    </p>
+                  </div>
+                  <label class="visibility-switch" [class.is-disabled]="isSavingVisibility">
+                    <input
+                      type="checkbox"
+                      [checked]="!!particulierForm?.get('isPublic')?.value"
+                      (change)="onVisibilityChange($event)"
+                    />
+                    <span class="visibility-switch__slider"></span>
+                  </label>
+                </div>
+                <small class="visibility-menu__status" *ngIf="isSavingVisibility">Enregistrement...</small>
+              </div>
             </li>
             <li><hr class="dropdown-divider" /></li>
             <li>
@@ -137,7 +142,7 @@
               </h5>
 
               <div class="row mb-3">
-                <div class="col-md-9 mb-6">
+                <div class="col-lg-7 col-md-12 mb-3">
                   <label class="form-label">Nom <span class="text-danger">*</span></label>
                   <input
                     type="text"

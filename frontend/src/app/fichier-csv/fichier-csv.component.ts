@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { HttpClient, HttpEventType } from '@angular/common/http';
 import { CrudService } from '../service/crud.service';
 import * as XLSX from 'xlsx';
 import { Router } from '@angular/router';
 import Swal from 'sweetalert2';
 import { Employer } from '../Entities/Employer.Entities';
+import { ProfileUiService } from '../service/profile-ui.service';
 
 @Component({
   selector: 'app-fichier-csv',
@@ -12,35 +13,64 @@ import { Employer } from '../Entities/Employer.Entities';
   styleUrls: ['./fichier-csv.component.css']
 })
 export class FichierCsvComponent {
-  private readonly uploadsBaseUrl = 'http://localhost:8081/api/uploads/';
-  
-  selectedFile!: File;
-  previewData: any[] = [];
+
+  selectedFile! : File;
+
+  previewData : any[] = [];
   progress = 0;
   message = '';
-  userDetailsEntreprise: any;
-  employees: any[] = []; // Liste el employees
-  entrepriseId: number;
-   // Fichiers pour les images
-  profilepictureFile: File | null = null;
-  companylogoFile: File | null = null;
-  coverphotoFile: File | null = null;
-  isEditing = false; // Par défaut, on n'est pas en mode édition
+  userDetailsEntreprise : any;
+  employees : any[] = [];
+  entrepriseId : number;
+  isSidebarOpen = false;
+  isProfileMenuOpen = false;
+  isSavingVisibility = false;
+
   readonly placeholders = {
     cover: '/assets/img/placeholders/cover.svg',
     avatar: '/assets/img/slider/avatar.jpg',
     logo: '/assets/img/logo/logos.png'
   };
-constructor(private http: HttpClient,
-            private service:CrudService,
-            private router: Router
-          ) { 
-   this.userDetailsEntreprise = this.service.userDetailsEntreprise() ?? {};
+
+  constructor(
+    private http: HttpClient,
+    private service: CrudService,
+    private router: Router,
+    private profileUi: ProfileUiService
+  ) {
+    this.userDetailsEntreprise = this.service.userDetailsEntreprise() ?? {};
     this.entrepriseId = this.userDetailsEntreprise.id;
   }
+
   ngOnInit() {
     this.loadLatestEntrepriseData();
     this.loadEmployees();
+  }
+
+  toggleSidebar(): void {
+    this.isSidebarOpen = !this.isSidebarOpen;
+  }
+
+  closeSidebar(): void {
+    this.isSidebarOpen = false;
+  }
+
+  // Le menu profil est gere par Angular pour rester fiable sur toutes les pages.
+  toggleProfileMenu(): void {
+    this.isProfileMenuOpen = !this.isProfileMenuOpen;
+  }
+
+  closeProfileMenu(): void {
+    this.isProfileMenuOpen = false;
+  }
+
+  // Referme le menu quand le clic se fait en dehors du bloc profil.
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: Event): void {
+    const target = event.target as HTMLElement | null;
+    if (!target?.closest('.topbar__actions .dropdown')) {
+      this.closeProfileMenu();
+    }
   }
 
   loadLatestEntrepriseData(): void {
@@ -62,10 +92,39 @@ constructor(private http: HttpClient,
       this.employees = data;
     });
   }
+
+  // Met a jour uniquement la visibilite publique du profil entreprise.
+  onVisibilityChange(event: Event): void {
+    const id = this.userDetailsEntreprise?.id;
+    const isPublic = !!(event.target as HTMLInputElement | null)?.checked;
+
+    if (!id) {
+      return;
+    }
+
+    this.isSavingVisibility = true;
+    this.service.updateRentrepriseVisibility(id, isPublic).subscribe({
+      next: (updatedEntreprise) => {
+        this.userDetailsEntreprise = {
+          ...this.userDetailsEntreprise,
+          ...updatedEntreprise
+        };
+        this.isSavingVisibility = false;
+      },
+      error: () => {
+        this.isSavingVisibility = false;
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Impossible de mettre a jour la visibilite du profil'
+        });
+      }
+    });
+  }
+
   DeleteEmployer(employer: Employer) {
-    
     Swal.fire({
-      title: 'Êtes-vous sûr ?',
+      title: 'voulez-vous vraiment supprimer cet employeur ?',
       text: `Voulez-vous vraiment supprimer l'employeur "${employer.nom} ${employer.prenom}" ?`,
       icon: 'warning',
       showCancelButton: true,
@@ -99,31 +158,30 @@ constructor(private http: HttpClient,
     });
   }
 
-  logout(){
-    console.log("logout");
-    localStorage.clear()
+  logout() {
+    localStorage.clear();
+    this.closeSidebar();
+    this.closeProfileMenu();
     this.router.navigate(['/']).then(() => {
-      window.location.reload()
-    })
-    
+      window.location.reload();
+    });
   }
 
+  downloadCsv() {
+    this.http.get('http://localhost:8081/api/fichiercsv/download-template', {
+      responseType: 'blob'
+    }).subscribe(response => {
+      const blob = new Blob([response], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
 
-downloadCsv() {
-  this.http.get('http://localhost:8081/api/fichiercsv/download-template', {
-    responseType: 'blob'
-  }).subscribe(response => {
-    const blob = new Blob([response], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'file.xlsx';
+      a.click();
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'file.xlsx';
-    a.click();
-
-    window.URL.revokeObjectURL(url);
-  });
-}
+      window.URL.revokeObjectURL(url);
+    });
+  }
 
   onDrop(event: DragEvent) {
     event.preventDefault();
@@ -145,14 +203,12 @@ downloadCsv() {
     this.readExcel(file);
   }
 
-  // 👀 Preview Excel
   readExcel(file: File) {
     const reader = new FileReader();
 
     reader.onload = (e: any) => {
       const binaryStr = e.target.result;
       const workbook = XLSX.read(binaryStr, { type: 'binary' });
-
       const sheetName = workbook.SheetNames[0];
       const sheet = workbook.Sheets[sheetName];
 
@@ -161,40 +217,28 @@ downloadCsv() {
 
     reader.readAsBinaryString(file);
   }
-   
 
-  // 🚀 Upload + progress
   upload() {
     if (!this.selectedFile) return;
 
     this.service.uploadEmployees(this.selectedFile, this.entrepriseId)
       .subscribe(event => {
-
         if (event.type === HttpEventType.UploadProgress && event.total) {
           this.progress = Math.round((100 * event.loaded) / event.total);
         }
 
         if (event.type === HttpEventType.Response) {
-          this.message = '✅ Upload terminé';
-           this.loadEmployees();
+          this.message = "Upload terminé avec succès !";
+          this.loadEmployees();
         }
-
       });
   }
-onFileSelectedb(event: any) {
-  const file = event.target.files[0];
 
-  if (file) {
-    console.log(file.name, file.type);
-    this.selectedFile = file;
-  }}
   getUploadUrl(value: any, fallback: string): string {
-    if (!value || typeof value !== 'string') return fallback;
-    if (/^https?:\/\//i.test(value)) return value;
-    return `${this.uploadsBaseUrl}${value}`;
+    return this.profileUi.getUploadUrl(value, fallback);
   }
-  // Fix ken taswira t'atach (Fallback)
+
   onImgError(event: any, fallback: string): void {
-    event.target.src = fallback;
+    this.profileUi.onImgError(event, fallback);
   }
 }

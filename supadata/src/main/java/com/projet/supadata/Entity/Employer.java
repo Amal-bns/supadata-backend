@@ -32,6 +32,9 @@ public class Employer {
     @Column(name = "is_new_account")
     private boolean isNewAccount = true;
 
+    @Column(name = "is_public")
+    private Boolean isPublic = false;
+
     @ManyToOne
     private ResponsableEntreprise responsableEntreprise;
 }

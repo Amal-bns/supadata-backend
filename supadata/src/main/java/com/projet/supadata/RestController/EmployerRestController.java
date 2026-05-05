@@ -185,12 +185,38 @@ return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 
          return ResponseEntity.ok(savedEmployer);
      }
+
+ // Endpoint pour récupérer tous les employés d'une entreprise spécifique (en se basant sur l'ID de l'entreprise)
+    @PatchMapping("/{id}/visibility")
+    public ResponseEntity<?> updateEmployerVisibility(
+            @PathVariable("id") Long id,
+            @RequestBody Map<String, Boolean> payload
+    ) {
+        Optional<Employer> optionalEmployer = employerRepository.findById(id);
+        if (optionalEmployer.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Employer not found"));
+        }
+
+        Boolean isPublic = payload.get("isPublic");
+        if (isPublic == null) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("message", "isPublic is required"));
+        }
+
+        Employer employer = optionalEmployer.get();
+        employer.setIsPublic(isPublic);
+
+        return ResponseEntity.ok(employerRepository.save(employer));
+    }
+
     @GetMapping("/entreprise/{id}")
     public List<Employer> getEmployersByEntreprise(@PathVariable("id") Long id) {
         // houni t'kallam el service elli y'kallam el repository findByResponsableEntrepriseId(id)
         return employerService.getEmployersByEntreprise(id);
     }
 
+// *********LOGIN & JWT*********
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> loginEmployer(@RequestBody Employer employer) {
         HashMap<String, Object> response = new HashMap<>();
@@ -222,7 +248,7 @@ return ResponseEntity.status(HttpStatus.CREATED).body(saved);
                     .compact();
 
             response.put("token", token);
-            response.put("role", "EMPLOYER"); // 👈 HEDHI EL NA9SA! Lezem dima nraj3ou role
+            response.put("role", "EMPLOYER"); //  Lezem dima nraj3ou role
             response.put("message", "SUCCESS");
 
             return ResponseEntity.ok(response);
@@ -243,6 +269,7 @@ return ResponseEntity.status(HttpStatus.CREATED).body(saved);
         emp.setNewAccount(false); // ✅ Twalli false tawa!
 
         employerRepository.save(emp);
+
         return ResponseEntity.ok().body("{\"message\": \"Password updated successfully\"}");
     }
 
@@ -250,23 +277,24 @@ return ResponseEntity.status(HttpStatus.CREATED).body(saved);
 
 
 
-//connexion avec google
+// *********connexion avec google*********
+// URL de validation du token Google (à appeler avec le token reçu du client)
     private static final String GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/tokeninfo?id_token=";
-
+// Endpoint pour la connexion avec Google
     @PostMapping("/login-google")
     public ResponseEntity<Map<String, Object>> loginWithGoogle(@RequestParam("id_token") String idToken) {
         Map<String, Object> response = new HashMap<>();
         try {
             String googleUserInfo = validateGoogleToken(idToken);
             JsonNode userInfo = new ObjectMapper().readTree(googleUserInfo);
-
+// Récupération des informations de l'utilisateur depuis le token Google
             String email = userInfo.get("email").asText();
             String fullName = userInfo.get("name").asText();
             String firstName = fullName.split(" ")[0]; // Prenons le prénom comme étant la première partie du nom complet
             String lastName = fullName.split(" ").length > 1 ? fullName.split(" ")[1] : ""; // Nom de famille s'il existe
 
             Employer existingEmployer = employerRepository.findEmployerByEmail(email);
-
+// Si l'employé n'existe pas encore dans la base de données, on le crée automatiquement
             if (existingEmployer == null) {
 
                 Employer newEmployer = new Employer();
@@ -293,13 +321,13 @@ return ResponseEntity.status(HttpStatus.CREATED).body(saved);
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
-
+// Méthode pour valider le token Google et récupérer les informations de l'utilisateur
     private String validateGoogleToken(String idToken) {
         String url = GOOGLE_TOKEN_URL + idToken;
         RestTemplate restTemplate = new RestTemplate();
         return restTemplate.getForObject(url, String.class);
     }
-
+// Méthode pour générer un token JWT pour l'employé
     private String generateToken(Employer Employer) {
         return Jwts.builder()
                 .claim("data", Employer)

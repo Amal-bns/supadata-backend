@@ -19,5 +19,6 @@ export class Employer {
            public fblink?:         string,
            public linkedinlink?:   string,
            public githublink?:     string,
+           public isPublic?:       boolean | null,
     ) {}
 }

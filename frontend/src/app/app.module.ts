@@ -24,6 +24,8 @@ import { DashbordEmployerComponent } from './dashbord-employer/dashbord-employer
 import { DashbordParticulierComponent } from './dashbord-particulier/dashbord-particulier.component';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { ChangePasswordComponent } from './change-password/change-password.component';
+import { ChatComponent } from './chat/chat.component';
+import { ExplorerCardsComponent } from './explorer-cards/explorer-cards.component';
 
 @NgModule({
   declarations: [
@@ -45,7 +47,9 @@ import { ChangePasswordComponent } from './change-password/change-password.compo
     EditCardComponent,
     DashbordEmployerComponent,
     DashbordParticulierComponent,
-    ChangePasswordComponent
+    ChangePasswordComponent,
+    ChatComponent,
+    ExplorerCardsComponent
   ],
   imports: [
     BrowserModule,

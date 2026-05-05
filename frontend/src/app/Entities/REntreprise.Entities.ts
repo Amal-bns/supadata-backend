@@ -18,5 +18,6 @@ export class REntreprise {
            public fblink?:         string,
            public linkedinlink?:   string,
            public githublink?:     string,
+           public isPublic?:       boolean | null,
     ) {}
 }

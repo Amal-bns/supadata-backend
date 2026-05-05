@@ -8,6 +8,8 @@ import io.jsonwebtoken.SignatureAlgorithm;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailSender;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
@@ -33,16 +35,49 @@ public class AdminRestController {
      * AJOUTER UN ADMIN
      * On vérifie si l'email existe, sinon on crypte le mot de passe et on enregistre.
      */
-    @RequestMapping(method = RequestMethod.POST )
-    ResponseEntity<?> AjouterAdmin (@RequestBody Admin admin){
+    @Autowired
+    MailSender mailSender;
+    @RequestMapping(method = RequestMethod.POST)
+    ResponseEntity<?> AjouterAdmin(@RequestBody Admin admin){
+
         HashMap<String, Object> response = new HashMap<>();
+
         if(adminRepository.existsByEmail(admin.getEmail())){
             response.put("message", "email exist deja !");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         } else {
-            // Hachage du mot de passe pour la sécurité
-            admin.setPwd(this.bCryptPasswordEncoder.encode(admin.getPwd()));
+
+
+            String rawPassword = admin.getPwd();
+
+
+            admin.setPwd(this.bCryptPasswordEncoder.encode(rawPassword));
+
             Admin savedUser = adminRepository.save(admin);
+
+            try {
+                SimpleMailMessage message = new SimpleMailMessage();
+
+                message.setTo(admin.getEmail());
+                message.setSubject("Votre compte a été créé");
+
+                message.setText(
+                        "Bonjour " + admin.getPrenom() + ",\n\n" +
+                                "Votre compte a été créé avec succès.\n\n" +
+                                "Email: " + admin.getEmail() + "\n" +
+                                "Mot de passe: " + rawPassword + "\n\n" +
+                                "Veuillez vous connecter, changer votre mot de passe.\n\n" +
+                                "Merci."
+                );
+
+                mailSender.send(message);
+
+            } catch (Exception e) {
+                System.out.println("❌ Error sending email to: " + admin.getEmail());
+                e.printStackTrace();
+                throw e;
+            }
+
             return ResponseEntity.status(HttpStatus.CREATED).body(savedUser);
         }
     }

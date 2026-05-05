@@ -50,8 +50,8 @@
           <button
             class="btn topbar__profile dropdown-toggle"
             type="button"
-            data-bs-toggle="dropdown"
-            aria-expanded="false"
+            [attr.aria-expanded]="isProfileMenuOpen"
+            (click)="toggleProfileMenu(); $event.stopPropagation()"
           >
            <img
               class="vcard-avatar"
@@ -63,20 +63,7 @@
             <span class="topbar__name">{{ userDetailsEntreprise?.nom || 'Compte' }}</span>
           </button>
 
-          <ul class="dropdown-menu dropdown-menu-end topbar__menu">
-            <li>
-              <a class="dropdown-item" routerLink="/card">
-                <i class="fa-solid fa-id-card-clip me-2" aria-hidden="true"></i>
-                Ma carte
-              </a>
-            </li>
-            <li>
-              <a class="dropdown-item" [routerLink]="'/editcard'" [queryParams]="{ edit: 1 }">
-                <i class="fa-solid fa-pen-to-square me-2" aria-hidden="true"></i>
-                Modifier la carte
-              </a>
-            </li>
-            <li><hr class="dropdown-divider" /></li>
+          <ul class="dropdown-menu dropdown-menu-end topbar__menu" [class.show]="isProfileMenuOpen">
             <li>
               <button type="button" class="dropdown-item text-danger" (click)="logout()">
                 <i class="fa-solid fa-right-from-bracket me-2" aria-hidden="true"></i>

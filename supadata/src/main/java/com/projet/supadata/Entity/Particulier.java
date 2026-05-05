@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Column;
 import lombok.Data;
 
 @Entity
@@ -20,4 +21,7 @@ public class Particulier {
     private Long telephone;
     private String adresse;
     private boolean etat;
+
+    @Column(name = "is_public")
+    private Boolean isPublic = false;
 }

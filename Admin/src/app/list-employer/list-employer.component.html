@@ -79,7 +79,7 @@
                              </thead>
                              <tbody>
                               
-                                <tr *ngFor="let employer of filteredEmployer">
+                                <tr *ngFor="let employer of filteredEmployer | paginate: { itemsPerPage: 4, currentPage: P }">
    <td>{{employer.id}}</td>
    
    <td class="text-center"> 
@@ -107,6 +107,8 @@
 </tr>       
                              </tbody>
                            </table>
+                             <pagination-controls style="text-align: right;" (pageChange)="P = $event"></pagination-controls>
+
                         </div>
                      </div>
                   </div>

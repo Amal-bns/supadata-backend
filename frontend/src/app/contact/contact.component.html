@@ -1,41 +1,68 @@
-<!DOCTYPE html>
-<head>
-
-              
-               <title>Contact - Supadata</title>
-              
-   </head>
-            <body>
 <div class="dizme_tm_all_wrap" data-magic-cursor="show">
   <div class="dizme_tm_header">
     <div class="container">
       <div class="inner">
         <div class="logo">
-          <a routerLink="/" aria-label="Accueil"><img src="assets/img/logo/logos.png" alt="Supadata" /></a>
+          <a routerLink="/" aria-label="Accueil">
+            <img src="assets/img/logo/logos.png" alt="Supadata" />
+          </a>
         </div>
         <div class="menu">
           <ul class="anchor_nav">
             <li><a routerLink="/">Accueil</a></li>
             <li class="current"><a routerLink="/contact">Contact</a></li>
             <li class="login_margin"><a routerLink="/login-particulier">Connexion</a></li>
-            <li class="download_cv"><a routerLink="/register-particulier"><span>Cr&eacute;er votre carte</span></a></li>
+            <li class="download_cv"><a routerLink="/register-particulier"><span>Créer votre carte</span></a></li>
           </ul>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="dizme_tm_section" id="contact">
+  <section class="dizme_tm_section ct_contact_shell" id="contact">
     <div class="dizme_tm_contact ct_contact">
       <div class="container">
-        <div class="dizme_tm_main_title" data-align="center">
-          <span class="ct_badge">Contact</span>
-          <h3>On vous repond rapidement</h3>
-          <p>Une question, une demo, ou un besoin pour votre equipe ? Envoyez-nous un message. Reponse sous 24h.</p>
+        <div class="ct_hero">
+          <div class="ct_hero_copy">
+            <span class="ct_badge">Contact & Assistance</span>
+            <h3>Une page, deux solutions pour aider notre client plus vite</h3>
+            <p>
+              Si notre client a besoin d'aide, il peut soit parler avec notre assistant intelligent pour 
+              une reponse rapide, soit envoyer un message a notre equipe pour une assistance plus personnalisee.
+            </p>
+          </div>
+
+          <div class="ct_hero_stats">
+            <div class="ct_stat">
+              <strong>Support humain</strong>
+              <span>Pour les demandes et les besoins specifiques.</span>
+            </div>
+            <div class="ct_stat">
+              <strong>Assistant intelligent</strong>
+              <span>Pour guider, repondre vite et orienter le client vers la bonne action.</span>
+            </div>
+          </div>
         </div>
 
-        <div class="ct_grid">
-          <div class="ct_left">
+        <div class="ct_switcher" role="tablist" aria-label="Choisir un canal d'aide">
+          <button
+            type="button"
+            class="ct_switch"
+            [class.is-active]="activePanel === 'assistant'"
+            (click)="setActivePanel('assistant')">
+            Parler avec l'assistant
+          </button>
+          <button
+            type="button"
+            class="ct_switch"
+            [class.is-active]="activePanel === 'contact'"
+            (click)="setActivePanel('contact')">
+            Ecrire a l'admin
+          </button>
+        </div>
+
+        <div class="ct_layout">
+          <aside class="ct_sidebar">
             <div class="ct_cards" aria-label="Coordonnees">
               <div class="ct_card ct_card--danger">
                 <div class="ct_icon" aria-hidden="true">
@@ -43,7 +70,7 @@
                 </div>
                 <div class="ct_card_body">
                   <div class="ct_card_title">Adresse</div>
-                  <div class="ct_card_value">Ireland</div>
+                  <div class="ct_card_value">Tunisie</div>
                 </div>
               </div>
 
@@ -63,76 +90,105 @@
                 </div>
                 <div class="ct_card_body">
                   <div class="ct_card_title">WhatsApp</div>
-                  <div class="ct_card_value">+216 27 239 631</div>
-                  <div class="ct_card_value">+216 22 995 721</div>
+                  <div class="ct_card_value">+216 51 376 877</div>
+                  <div class="ct_card_value">+216 95 769 636</div>
                 </div>
               </div>
             </div>
 
             <div class="ct_note">
-              <div class="ct_note_title">Conseil</div>
-              <div class="ct_note_text">Pour une demande entreprise, indiquez le nombre d'utilisateurs et vos objectifs (partage, templates, analytics).</div>
+              <div class="ct_note_title">Comment orienter le client ?</div>
+              <div class="ct_note_text">
+                Besoin complexe ou demande officielle ? Il envoie son message a l'admin.
+                Besoin rapide ou question simple ? L'assistant peut l'aider immediatement.
+              </div>
             </div>
-          </div>
+          </aside>
 
-          <div class="ct_right">
-            <form class="ct_form" (ngSubmit)="addNewContact()" [formGroup]="ContactForm" autocomplete="off" novalidate>
-              <div class="ct_form_head">
-                <div class="ct_form_title">Envoyer un message</div>
-                <div class="ct_form_subtitle">Tous les champs sont obligatoires.</div>
+          <div class="ct_stage">
+            <section class="ct_panel" [class.is-hidden]="activePanel !== 'assistant'">
+              <div class="ct_panel_head">
+                <div>
+                  <div class="ct_panel_kicker">Assistant Pro</div>
+                  <div class="ct_panel_title">Le client peut commencer par l'IA</div>
+                </div>
+                <p>
+                  L'assistant donne une reponse immediate et peut aider le client avant meme
+                  qu'il ait besoin d'envoyer une demande a l'equipe.
+                </p>
               </div>
 
-              <div class="ct_fields">
-                <div class="ct_field">
-                  <label class="ct_label" for="ct-name">Nom</label>
-                  <input formControlName="nom" id="ct-name" name="name" type="text" placeholder="Votre nom" />
-                  <div class="ct_error" *ngIf="nom?.touched && nom?.invalid">{{ getErrorMessage(nom, 'nom') }}</div>
-                </div>
+              <div class="ct_chat_shell">
+                <app-chat></app-chat>
+              </div>
+            </section>
 
-                <div class="ct_field">
-                  <label class="ct_label" for="ct-email">Email</label>
-                  <input formControlName="email" id="ct-email" name="email" type="email" placeholder="vous@gmail.com" />
-                  <div class="ct_error" *ngIf="email?.touched && email?.invalid">{{ getErrorMessage(email, 'email') }}</div>
+            <section class="ct_panel" [class.is-hidden]="activePanel !== 'contact'">
+              <div class="ct_panel_head">
+                <div>
+                  <div class="ct_panel_kicker">Contact Admin</div>
+                  <div class="ct_panel_title">Envoyer un message a votre equipe</div>
                 </div>
-
-                <div class="ct_field">
-                  <label class="ct_label" for="ct-subject">Sujet</label>
-                  <input formControlName="sujet" id="ct-subject" name="subject" type="text" placeholder="Ex: Demande entreprise" />
-                  <div class="ct_error" *ngIf="sujet?.touched && sujet?.invalid">{{ getErrorMessage(sujet, 'sujet') }}</div>
-                </div>
-
-                <div class="ct_field ct_field--full">
-                  <label class="ct_label" for="ct-message">Message</label>
-                  <textarea id="ct-message" name="message" placeholder="Ecrivez votre message..." formControlName="msg"></textarea>
-                  <div class="ct_error" *ngIf="msg?.touched && msg?.invalid">{{ getErrorMessage(msg, 'msg') }}</div>
-                </div>
+                <p>
+                  Pour une demande commerciale, une assistance avancee ou un suivi precis,
+                  le client peut laisser son message ici.
+                </p>
               </div>
 
-              <div class="ct_actions">
-                <button type="submit" class="contactBtn" [disabled]="ContactForm.invalid"><span>Envoyer</span></button>
-                <div class="ct_privacy">En envoyant, vous acceptez d'etre contacte par notre equipe.</div>
-              </div>
-            </form>
+              <form class="ct_form" (ngSubmit)="addNewContact()" [formGroup]="ContactForm" autocomplete="off" novalidate>
+                <div class="ct_fields">
+                  <div class="ct_field">
+                    <label class="ct_label" for="ct-name">Nom</label>
+                    <input formControlName="nom" id="ct-name" name="name" type="text" placeholder="Votre nom" />
+                    <div class="ct_error" *ngIf="nom?.touched && nom?.invalid">{{ getErrorMessage(nom, 'nom') }}</div>
+                  </div>
+
+                  <div class="ct_field">
+                    <label class="ct_label" for="ct-email">Email</label>
+                    <input formControlName="email" id="ct-email" name="email" type="email" placeholder="vous@gmail.com" />
+                    <div class="ct_error" *ngIf="email?.touched && email?.invalid">{{ getErrorMessage(email, 'email') }}</div>
+                  </div>
+
+                  <div class="ct_field">
+                    <label class="ct_label" for="ct-subject">Sujet</label>
+                    <input formControlName="sujet" id="ct-subject" name="subject" type="text" placeholder="Ex: Demande entreprise" />
+                    <div class="ct_error" *ngIf="sujet?.touched && sujet?.invalid">{{ getErrorMessage(sujet, 'sujet') }}</div>
+                  </div>
+
+                  <div class="ct_field ct_field--full">
+                    <label class="ct_label" for="ct-message">Message</label>
+                    <textarea id="ct-message" name="message" placeholder="Ecrivez votre message..." formControlName="msg"></textarea>
+                    <div class="ct_error" *ngIf="msg?.touched && msg?.invalid">{{ getErrorMessage(msg, 'msg') }}</div>
+                  </div>
+                </div>
+
+                <div class="ct_actions">
+                  <button type="submit" class="contactBtn" [disabled]="ContactForm.invalid || isLoading">
+                    <span>{{ isLoading ? 'Envoi en cours...' : 'Envoyer le message' }}</span>
+                  </button>
+                  <div class="ct_privacy">
+                    En envoyant ce formulaire, le client accepte d'etre recontacte par votre equipe.
+                  </div>
+                </div>
+              </form>
+            </section>
           </div>
         </div>
       </div>
     </div>
+  </section>
+
+  <div class="ct_map">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d102239.59408218748!2d10.060876351225257!3d36.79485453007146!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd337f5e7ef543%3A0xd671924e714a0275!2sTunis!5e0!3m2!1sfr!2stn!4v1772407895064!5m2!1sfr!2stn"
+      height="350"
+      style="border:0; width:100%;"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      title="Localisation InternMatch - Tunis, Tunisie">
+    </iframe>
   </div>
 </div>
-      <!-- Carte Google Maps -->
-                <div class="pt-20">
-                    <iframe
-                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d102239.59408218748!2d10.060876351225257!3d36.79485453007146!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd337f5e7ef543%3A0xd671924e714a0275!2sTunis!5e0!3m2!1sfr!2stn!4v1772407895064!5m2!1sfr!2stn"
-                        height="350"
-                        style="border:0; width:100%;"
-                        allowfullscreen=""
-                        loading="lazy"
-                        referrerpolicy="no-referrer-when-downgrade"
-                        title="Localisation InternMatch — Tunis, Tunisie">
-                    </iframe>
-                </div>
-            </body>
-                   
-            <app-footer></app-footer>
-           
-            
+
+<app-footer></app-footer>

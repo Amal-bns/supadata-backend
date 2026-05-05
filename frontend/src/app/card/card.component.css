@@ -32,10 +32,19 @@
 }
 
 .bizcard-container {
-  max-width: 720px;
+  max-width: 980px;
+}
+
+.vcard-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
 }
 
 .vcard {
+  width: 100%;
+  max-width: 720px;
   border-radius: 22px;
   overflow: hidden;
   background: var(--card-surface);
@@ -254,6 +263,148 @@
   transform: translateY(-1px);
   background: rgba(15, 23, 42, 0.08);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+}
+
+.vcard-shareRail {
+  position: absolute;
+  top: 232px;
+  right: 0;
+  transform: translateX(44%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  z-index: 3;
+  animation: shareRailEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.vcard-shareRail__eyebrow {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 38px rgba(15, 23, 42, 0.18);
+}
+
+.vshare-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 62px;
+  min-height: 58px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.46);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  overflow: hidden;
+  transition: width 220ms ease, transform 220ms ease, box-shadow 220ms ease, background-color 220ms ease,
+    border-color 220ms ease;
+}
+
+.vshare-btn:hover,
+.vshare-btn:focus-visible {
+  width: 190px;
+  transform: translateX(-8px);
+  box-shadow: 0 24px 54px rgba(15, 23, 42, 0.2);
+}
+
+.vshare-btn__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.vshare-btn__text {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.vshare-btn:hover .vshare-btn__text,
+.vshare-btn:focus-visible .vshare-btn__text {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.vshare-btn--facebook .vshare-btn__icon {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.vshare-btn--linkedin .vshare-btn__icon {
+  background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%);
+}
+
+.vshare-btn--email .vshare-btn__icon {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+}
+
+.vshare-btn--download .vshare-btn__icon {
+  background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+}
+
+.vshare-btn--copy .vshare-btn__icon {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+}
+
+.vshare-btn--facebook:hover,
+.vshare-btn--facebook:focus-visible {
+  border-color: rgba(59, 130, 246, 0.3);
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.14), rgba(255, 255, 255, 0.92));
+}
+
+.vshare-btn--linkedin:hover,
+.vshare-btn--linkedin:focus-visible {
+  border-color: rgba(14, 165, 233, 0.3);
+  background: linear-gradient(90deg, rgba(14, 165, 233, 0.14), rgba(255, 255, 255, 0.92));
+}
+
+.vshare-btn--email:hover,
+.vshare-btn--email:focus-visible {
+  border-color: rgba(225, 29, 72, 0.24);
+  background: linear-gradient(90deg, rgba(225, 29, 72, 0.12), rgba(255, 255, 255, 0.92));
+}
+
+.vshare-btn--download:hover,
+.vshare-btn--download:focus-visible {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(255, 255, 255, 0.92));
+}
+
+.vshare-btn--copy:hover,
+.vshare-btn--copy:focus-visible,
+.vshare-btn--copied {
+  border-color: rgba(34, 197, 94, 0.28);
+  background: linear-gradient(90deg, rgba(34, 197, 94, 0.14), rgba(255, 255, 255, 0.92));
+}
+
+.vshare-btn--copied {
+  width: 190px;
+}
+
+.vshare-btn--copied .vshare-btn__text {
+  opacity: 1;
+  transform: translateX(0);
 }
 
 /* SECTIONS */
@@ -686,11 +837,25 @@
   }
 }
 
+@keyframes shareRailEnter {
+  from {
+    opacity: 0;
+    transform: translateX(56%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(44%) translateY(0);
+  }
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .vcard {
     animation: none;
     transition: none;
+  }
+  .vcard-shareRail {
+    animation: none;
   }
   .vcard:hover,
   .vcard-avatar:hover,
@@ -698,7 +863,9 @@
   .vbtn--ghost:hover,
   .vbtn--soft:hover,
   .vinfo-row:hover,
-  .vsocial-card:hover {
+  .vsocial-card:hover,
+  .vshare-btn:hover,
+  .vshare-btn:focus-visible {
     transform: none;
   }
 }
@@ -787,5 +954,56 @@
   .rbk-page {
     padding: 18px 0;
     min-height: auto;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .vcard-shareRail {
+    top: 216px;
+    transform: translateX(28%);
+  }
+
+  .vshare-btn:hover,
+  .vshare-btn:focus-visible,
+  .vshare-btn--copied {
+    width: 174px;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .vcard-stage {
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .vcard-shareRail {
+    position: static;
+    transform: none;
+    width: 80%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .vcard-shareRail__eyebrow {
+    width: 100%;
+    text-align: center;
+  }
+
+  .vshare-btn,
+  .vshare-btn:hover,
+  .vshare-btn:focus-visible,
+  .vshare-btn--copied {
+    width: min(100%, 210px);
+    transform: none;
+  }
+
+  .vshare-btn__text,
+  .vshare-btn:hover .vshare-btn__text,
+  .vshare-btn:focus-visible .vshare-btn__text,
+  .vshare-btn--copied .vshare-btn__text {
+    opacity: 1;
+    transform: none;
   }
 }

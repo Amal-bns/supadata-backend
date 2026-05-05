@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Column;
 import lombok.Data;
 
 @Entity
@@ -31,6 +32,9 @@ public class ResponsableEntreprise {
     private String linkedinlink;
     private String githublink;
     private boolean etat;
+
+    @Column(name = "is_public")
+    private Boolean isPublic = false;
 
 
 }
